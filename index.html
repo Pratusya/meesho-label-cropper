@@ -835,31 +835,43 @@ async function runFor0(fi){
   btn.disabled=!files.length;
 }
 const run=()=>runFor();const procFile=i=>runFor(i);
+function downloadFile(name,data,type){
+  const link=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  try{
+    link.href=url;link.download=name;
+    document.body.append(link);
+    link.click();
+  }finally{
+    link.remove();
+    // Give the browser time to start reading the file before releasing it.
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+}
 async function dlRes(id){
   const r=RES.find(x=>x.id===id);if(!r)return;
   try{
-    const dl=await claude.use("downloads");
-    if(!dl){$("msg").textContent="Download is not available in this view. Open the artifact link in claude.ai to save the file.";return}
-    await dl.save({filename:r.name,data:r.bytes});
+    downloadFile(r.name,r.bytes,"application/pdf");
     r.dl=true;try{await dbDo("readwrite",s=>s.put(r))}catch(e){}
-    const h=getHist();(r.oids||[]).forEach(o=>{h[o]=Date.now()});putHist(h);updateChk();renderTable();$("msg").textContent="Saved "+r.name+".";toast("Saved "+r.name);
-  }catch(e){$("msg").textContent=(e&&e.code==="declined")?"Download cancelled.":"Something went wrong: "+((e&&e.message)||e)}
+    const h=getHist();(r.oids||[]).forEach(o=>{h[o]=Date.now()});putHist(h);updateChk();renderTable();$("msg").textContent="Download started for "+r.name+".";toast("Downloading "+r.name);
+  }catch(e){$("msg").textContent="Could not start download: "+((e&&e.message)||e)}
 }
 async function viewRes(id){const r=RES.find(x=>x.id===id);if(r)await showPdf(r.bytes.slice(0).buffer,r.name,false)}
 const csvEsc=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-async function saveCsv(name,rows){
-  const dl=await claude.use("downloads");if(!dl){$("msg").textContent="Download is not available in this view.";return}
-  await dl.save({filename:name,data:new TextEncoder().encode("\ufeff"+rows.map(r=>r.map(csvEsc).join(",")).join("\r\n"))});
+function saveCsv(name,rows){
+  const csv="\ufeff"+rows.map(r=>r.map(csvEsc).join(",")).join("\r\n");
+  try{downloadFile(name,csv,"text/csv;charset=utf-8")}
+  catch(e){$("msg").textContent="Could not start download: "+((e&&e.message)||e)}
 }
 async function csvPick(){
   const recs=selected(await getRecs()),g={};
   recs.forEach(r=>{const k=[r.a.sku?r.a.sku.toUpperCase():"(SKU not read)",r.a.size,r.a.color,r.a.qty].join("|");g[k]=(g[k]||0)+1});
   const rows=Object.entries(g).map(([k,c])=>{const [s,z,co,q]=k.split("|");return[s,z,co,q,c]}).sort((a,b)=>a[0].localeCompare(b[0])||sizeRank(a[1])-sizeRank(b[1])||a[2].localeCompare(b[2]));
-  await saveCsv("picklist.csv",[["SKU","Size","Color","Qty per order","Orders"],...rows]);
+  saveCsv("picklist.csv",[["SKU","Size","Color","Qty per order","Orders"],...rows]);
 }
 async function csvAll(fi){
   let recs=selected(await getRecs());if(typeof fi==="number")recs=recs.filter(r=>r.fi===fi);
-  await saveCsv("all-orders.csv",[["Order No","Sub order","SKU","Size","Color","Qty","Courier","Payment","Sold by","Customer","Pincode","File"],
+  saveCsv("all-orders.csv",[["Order No","Sub order","SKU","Size","Color","Qty","Courier","Payment","Sold by","Customer","Pincode","File"],
     ...recs.map(r=>[r.a.order,r.a.oid,r.a.sku,r.a.size,r.a.color,r.a.qty,r.a.courier,r.a.pay,r.a.sold,r.a.cust,r.a.pin,files[r.fi].name])]);
 }
 $("csv1").addEventListener("click",csvPick);$("csv2").addEventListener("click",csvAll);
