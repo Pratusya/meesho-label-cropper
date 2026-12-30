@@ -4081,12 +4081,22 @@ function readAmazonStrip(r,txt){
 }
 // Meesho Label Cropper treats each Meesho or Flipkart page as a complete label.
 const usesPageCrop=platform=>platform==="Meesho"||platform==="Flipkart";
-// Meesho invoices end at different heights. Include the bottom rule beneath
-// the final line of text and leave two PDF points before the SKU strip.
-function meeshoBottom({w,h,d},height){
+// Measure the invoice's bottom rule in the same pass as the crop edge.
+function meeshoBounds({w,h,d},height){
+  const ink=i=>Math.min(d[i],d[i+1],d[i+2])<235;
   for(let y=h-1;y>=0;y--){
     for(let i=y*w*4,end=i+w*4;i<end;i+=4){
-      if(Math.min(d[i],d[i+1],d[i+2])<235)return Math.max(0,height-y-1-2);
+      if(!ink(i))continue;
+      const bounds={printBottom:Math.max(0,height-y-1-2)};
+      // A thin line can be faint on the very last row. Check its neighbours too.
+      for(let row=y;row>=Math.max(0,y-3);row--){
+        let run=0;
+        for(let x=0;x<w;x++){
+          run=ink((row*w+x)*4)?run+1:0;
+          if(run>w/2){bounds.frameLeft=x-run+1;return bounds}
+        }
+      }
+      return bounds;
     }
   }
   return null;
@@ -4101,8 +4111,9 @@ async function analyze(pg,vm,rend){
     if(!it.length){
       const img=await rend(pg);
       if(PLATFORM==="Meesho"){
-        r.printBottom=meeshoBottom(img,H);
-        if(r.printBottom===null)r.blank=true;
+        const bounds=meeshoBounds(img,H);
+        if(bounds)Object.assign(r,bounds);
+        else r.blank=true;
       }else{
         const bounds=inkBox(img,W,H);
         if(!bounds)r.blank=true;
@@ -4149,7 +4160,7 @@ async function analyze(pg,vm,rend){
     else{const lb=Math.max(0,r.lb),ib=Math.max(0,r.ib);r.gl={left:0,right:W-3,top:H,bottom:lb};r.gi={left:0,right:W-3,top:lb,bottom:ib}}
     r.ok=true;
     if(PLATFORM==="Meesho"&&r.plat==="Meesho"){
-      r.printBottom=meeshoBottom(await rend(pg),H);
+      Object.assign(r,meeshoBounds(await rend(pg),H));
     }
   }catch(e){
     if(!pageCrop)throw Error("Page "+pg.pageNumber+" could not be read. "+e.message);
@@ -4757,13 +4768,20 @@ async function buildPdf(recs,stamp){
     const UWe=shrinkMode?Math.max(gl.right-gl.left,(gi.right-gi.left)*k):bx.right-bx.left;
     const skutOn=a.plat!=="Meesho"?true:S.skut;
     const skuTxt=(skutOn&&a.sku)?san("SKU: "+a.sku.toUpperCase()+(a.size?" | Size: "+a.size:"")):"";
-    let sl=[],ssz=14;
+    const meeshoSku=a.plat==="Meesho"&&!!skuTxt;
+    const invoiceInset=shrinkMode?(UWe-(gi.right-gi.left)*k)/2:0;
+    const skuX=meeshoSku?(shrinkMode?invoiceInset:(a.frameLeft??12)):8;
+    let sl=[],ssz=meeshoSku?16:14;
     if(skuTxt){
-      const avail=UWe-16-(qm?50:0),w14=bold.widthOfTextAtSize(skuTxt,14);
-      if(w14<=avail)sl=[skuTxt];
-      else if(avail/w14*14>=10.5){sl=[skuTxt];ssz=avail/w14*14}
-      else{const ix=skuTxt.indexOf(" | Size"),l1=skuTxt.slice(0,ix),l2=skuTxt.slice(ix+3);
-        ssz=Math.min(13,avail/Math.max(bold.widthOfTextAtSize(l1,13),bold.widthOfTextAtSize(l2,13))*13);sl=[l1,l2]}
+      const avail=UWe-skuX-8-(qm?50:0),width=bold.widthOfTextAtSize(skuTxt,ssz);
+      if(width<=avail)sl=[skuTxt];
+      else if(avail/width*ssz>=10.5){sl=[skuTxt];ssz=avail/width*ssz}
+      else{
+        const ix=skuTxt.indexOf(" | Size");
+        sl=ix<0?[skuTxt]:[skuTxt.slice(0,ix),skuTxt.slice(ix+3)];
+        const maxSize=meeshoSku?15:13;
+        ssz=Math.min(maxSize,avail/Math.max(...sl.map(t=>bold.widthOfTextAtSize(t,maxSize)))*maxSize);
+      }
     }
     const stampLine=!a.st&&(S.dt||S.pn);
     const bd=Math.max(qm?50:0,sl.length===1?42:(sl.length===2?46:0))+(stampLine?14:0);
@@ -4777,9 +4795,10 @@ async function buildPdf(recs,stamp){
       const ee=await E(bx);UW=ee.width;
       items=[{e:ee,x:0,y:bd,w:ee.width,h:ee.height}];labY=bd;lbb=bx.bottom;H=bd+ee.height;ul=bx.left;
     }
-    const texts=[],by0=stampLine?22:17;
-    if(sl.length===1)texts.push({t:sl[0],x:8,y:by0,size:ssz,bold:true});
-    else if(sl.length===2){texts.push({t:sl[1],x:8,y:by0,size:ssz,bold:true});texts.push({t:sl[0],x:8,y:by0+ssz+3,size:ssz,bold:true})}
+    // Anchor Meesho's first line at the top of the existing strip. Keep the
+    // page dimensions and the source artwork at exactly their original scale.
+    const texts=[],firstY=meeshoSku?bd-ssz*.75:(stampLine?22:17)+(sl.length-1)*(ssz+3);
+    sl.forEach((t,j)=>texts.push({t,x:skuX,y:firstY-j*(ssz+3),size:ssz,bold:true}));
     const t2=[S.dt?stamp:"",S.pn?"Page "+(i+1)+"/"+L.length:""].filter(Boolean).join("   ");
     if(t2){if(a.st)texts.push({t:t2,x:a.st.x-ul,y:labY+(a.st.y-lbb),size:8});else texts.push({t:t2,x:8,y:6,size:7})}
     units.push({L:{w:UW,h:H,items,rects,texts,qr:qm?{x:UW-50,y:bd-50+2,s:46}:null}});
