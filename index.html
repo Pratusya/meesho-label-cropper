@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Parcel Desk</title>
+<title>Parcel Desk — Shipping Label Workbench</title>
 <style>
 :root {
   --mono: "JetBrains Mono", "IBM Plex Mono", Consolas, monospace;
@@ -127,17 +127,6 @@ body {
   border-radius: 2px 2px 0 0;
   background: var(--mkt-accent);
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
-}
-
-/* Setup sub-tab indicator */
-.subtab-indicator {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: var(--text-primary);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Industrial Scanner Dropzone */
@@ -532,8 +521,8 @@ svg { display:block; width:16px; height:16px; stroke:currentColor; fill:none; st
 .heading { flex-wrap:wrap; gap:10px; margin-bottom:16px }
 .hint,.msg,.empty,.exp,.sub1,.cm,small { font-size:12px; color:var(--text-muted); font-weight:400 }
 .end { margin-left:auto }
-.wrap { width:min(1104px,100% - 48px); margin-inline:auto }
-.work { display:grid; grid-template-columns:minmax(0,2.065fr) minmax(320px,1fr); gap:24px; align-items:start; padding:32px 0 56px }
+.wrap { width:min(1360px,100% - 40px); margin-inline:auto }
+.work { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,calc(50% - 10px)) minmax(0,1fr); gap:20px; align-items:start; padding:24px 0 }
 .steps,.report { display:grid; gap:20px; min-width:0; grid-template-columns:minmax(0,1fr) }
 section,.numbers>div,#modal>div,.tilt-card { border-radius:12px; padding:20px; min-width:0 }
 .count { font:600 11px/1.5 var(--mono); color:var(--accent-text); background:var(--accent-soft); padding:2px 8px; border-radius:25px }
@@ -553,7 +542,7 @@ nav button { color:var(--text-secondary); background:transparent; border:none; f
 nav button:hover,nav button.on { color:var(--text-primary) }
 .markets { background:var(--bg-surface); border-top:1px solid var(--border-hairline) }
 body:has(#viewTool[hidden]) .markets { display:none }
-#markets,#tabs { position:relative; overflow-x:auto; scrollbar-width:none }
+#markets { position:relative; overflow-x:auto; scrollbar-width:none }
 #markets button { gap:8px; padding:12px }
 #markets small { background:var(--bg-hover); border:1px solid var(--border-hairline); border-radius:4px; padding:2px 6px; text-transform:uppercase; letter-spacing:.05em; font:9px/1.5 var(--mono) }
 .mark { width:20px; height:20px; display:grid; place-items:center; color:var(--brand); background:color-mix(in srgb,var(--brand) 10%,transparent); border:1px solid color-mix(in srgb,var(--brand) 20%,transparent); border-radius:4px; font-size:11px; font-weight:bold }
@@ -613,9 +602,6 @@ nav button:focus-visible { outline-offset:-2px }
 #saved { background:var(--bg-hover); border:1px solid var(--border-hairline); padding:12px; border-radius:10px; margin-bottom:16px }
 #saved .row { margin-top:12px }
 #psave { flex:none }
-#tabs { border-bottom:1px solid var(--border-hairline); gap:20px; margin-bottom:20px }
-#tabs button { padding:0 0 10px }
-.pane { min-height:124px; animation:fadeSlideUp .24s ease }
 .pane,.pairs,.report { display:grid; gap:8px 16px; align-content:start }
 .pairs,.report { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .sw { justify-content:space-between; align-items:flex-start; padding:10px; border:1px solid transparent; border-radius:8px; gap:12px; cursor:pointer; font-weight:500; line-height:1.4 }
@@ -662,16 +648,12 @@ tr:last-child td { border-bottom:none }
 .exp,.sub1 { display:block; font-size:11px; margin-top:2px }
 .act button { display:inline-flex; vertical-align:middle; padding:7px; margin:1px; border-color:transparent; gap:5px; font-size:11px }
 .act svg { width:14px; height:14px }
-.act button:nth-child(2),.combinedPdf { color:white; background:var(--accent); font-weight:600; border:none }
-.act button:nth-child(2):hover,.combinedPdf:hover { background:var(--accent-hover) }
-.act button:nth-child(2):after { content:"Download" }
-[data-theme="dark"] :is(.combinedPdf,.act button:nth-child(2)) { color:var(--cta-text) }
-[data-theme="dark"] .queue .combinedPdf { color:var(--accent-text) }
+.combinedPdf { color:white; background:var(--accent); font-weight:600; border:none }
+.combinedPdf:hover { background:var(--accent-hover) }
+[data-theme="dark"] .combinedPdf { color:var(--cta-text) }
 .act { font-size:0 }
 .act .dg:hover { background:var(--danger-soft) }
 .combinedPdf { white-space:normal; margin-top:8px; font-size:11px; padding:6px 9px }
-.queue .combinedPdf { background:none; color:var(--accent-text); margin:4px 0 0; padding:2px 0 }
-.queue .combinedPdf:hover { text-decoration:underline }
 .empty,.queue .empty { color:var(--text-muted); padding:32px 16px; text-align:center }
 
 /* Packing slip */
@@ -707,6 +689,8 @@ dd { text-align:right; font-weight:600 }
 #diagram.original { grid-template-rows:3fr 1fr }
 #diagram.original i:nth-child(2) { background:var(--border-strong) }
 #diagram.rotated i { margin-block:8px }
+#diagram.square { height:44px }
+#diagram.landscape { width:60px; height:36px }
 #go { width:100%; font-size:13px; font-weight:600; border-radius:12px; border:none; padding:12px 16px; justify-content:center }
 #go.busy { cursor:progress }
 #prog { width:0; border-radius:3px }
@@ -725,22 +709,104 @@ dd { text-align:right; font-weight:600 }
 /* Processed orders and PDF preview */
 #viewOrders { padding:32px 0 56px; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
 #viewOrders>.heading { margin:0 }
-#rng { gap:4px; flex-wrap:wrap }
-#rng .on { background:var(--accent-soft); color:var(--accent-text); border-color:var(--accent) }
+
 .numbers>div,#modal>div,.tip { background:var(--bg-surface); border:1px solid var(--border-hairline); box-shadow:var(--shadow-card); padding:16px; border-radius:12px }
 .numbers b { font-size:24px }
 .numbers small { text-transform:none; letter-spacing:normal }
-#chart { position:relative }
-.plot { height:190px; margin:40px 12px 38px 34px; position:relative }
+/* Orders dashboard */
+.historyStats>div { position:relative; padding:16px 48px 16px 18px; font-weight:600 }
+.historyStats svg { position:absolute; top:16px; right:16px; color:var(--accent-text); width:29px; height:29px; background:var(--accent-soft); border-radius:9px; padding:6px; stroke-width:1.65 }
+.historyStats b { margin-top:5px; line-height:32px }
+.historyStats #topCourier { text-transform:none; letter-spacing:-.03em; line-height:32px }
+.orderGraphs { display:grid; grid-template-columns:minmax(0,2.04fr) minmax(330px,1fr); gap:18px }
+.orderGraphs>section { display:flex; flex-direction:column; min-height:355px }
+.orderGraphs h2 { line-height:1.4 }
+.orderGraphs .heading { margin-bottom:12px; row-gap:12px }
+#viewOrders .orderGraphs .hint { font-size:11px; margin-top:3px }
+#viewOrders .orderGraphs .heading { align-items:center }
+.chartSwitch { display:flex; padding:3px; background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:9px; gap:1px }
+.chartSwitch button { border:0; padding:5px 10px; font-size:11px; line-height:16px; font-weight:500; flex:none; white-space:nowrap; background:none; color:var(--text-secondary); border-radius:6px }
+.chartSwitch button:hover { color:var(--accent-text) }
+.chartSwitch [aria-pressed=true] { background:var(--bg-surface); color:var(--text-primary); box-shadow:0 1px 3px #15180e1a; font-weight:600 }
+#chart { position:relative; flex:1; min-height:228px; container-type:inline-size; --bar:color-mix(in srgb,var(--accent) 36%,var(--bg-surface)) }
+.plot { position:absolute; inset:18px 8px 36px 38px }
 .cols,.gl { position:absolute; display:flex; width:100% }
-.cols { height:100% }
-.gl { border-top:1px dashed var(--border-hairline) }
-.gl span { position:absolute; right:101%; top:-9px; font:12px var(--mono) }
-.col { flex:1; position:relative; display:flex; align-items:end; justify-content:center }
-.stk { display:flex; flex-direction:column-reverse; width:min(42px,75%); height:0; border-radius:4px 4px 0 0; overflow:hidden; transition:height .3s }
-.xl,.val { position:absolute; font:12px var(--mono); white-space:nowrap }
-.xl { top:105% }
-.tip { position:absolute; top:10px; pointer-events:none; opacity:0; padding:8px }
+.cols { inset:0 }
+.gl { border-top:1px solid color-mix(in srgb,var(--border-hairline) 76%,transparent) }
+.gl:first-child { border-color:var(--border-strong) }
+.gl span { position:absolute; right:calc(100% + 10px); top:-8px; font:10px/16px var(--mono); white-space:nowrap; color:var(--text-muted) }
+.col { position:relative; flex:1; min-width:0; border-radius:5px; display:flex; align-items:end; justify-content:center; cursor:default }
+.col:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--accent) 4%,transparent) }
+.stk { width:min(40px,52%); border-radius:5px 5px 1px 1px; background:var(--bar); transform-origin:bottom; animation:barGrow 420ms cubic-bezier(.2,.8,.3,1) both; transition:background .14s }
+.col:is(.today,:hover,:focus-visible) .stk { background:var(--accent) }
+.xl { position:absolute; top:calc(100% + 9px); font-size:11px; white-space:nowrap; color:var(--text-muted) }
+.today .xl { color:var(--accent-text); font-weight:600 }
+.longSeries .stk { width:min(24px,64%); border-radius:3px 3px 0 0 }
+.tip { position:absolute; top:6px; z-index:2; max-width:170px; pointer-events:none; padding:9px 12px; line-height:1.7; font-size:11px; border-radius:9px; box-shadow:var(--shadow-slip) }
+.tip b { display:block; margin-bottom:2px; font-size:12px }
+.tip div { display:flex; align-items:center; gap:5px }
+.tip strong { margin-left:auto; font-family:var(--mono) }
+.chartEmpty { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; max-width:90%; padding:8px 14px; font-size:12px; color:var(--text-secondary); background:var(--bg-surface); text-align:center }
+.trendFoot { border-top:1px solid var(--border-hairline); margin-top:10px; padding-top:12px; font-size:11px; color:var(--text-muted) }
+.trendFoot strong { margin-inline:5px 2px; color:var(--text-primary); font:600 12px var(--mono) }
+.trendFoot i,#splitKey i { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent) }
+#tbtog { color:var(--text-secondary); padding:4px 8px; font-size:11px; border-radius:6px }
+#dtab { margin:10px 0; max-height:240px; flex:1 }
+#dtab table { white-space:nowrap }
+#dtab tr:first-child { position:sticky; top:0 }
+.ringBox { position:relative; width:min(230px,82%); margin:auto; aspect-ratio:1; display:grid; place-items:center }
+#ring { width:100%; height:100%; overflow:visible; transform:rotate(-90deg); stroke-linecap:butt; animation:ringShow .32s ease-out }
+#ring circle { transition:opacity .16s,stroke-width .16s; stroke-linecap:butt }
+#ring .muted { opacity:.35 }
+#ring .selected { stroke-width:39 }
+.ringReadout { position:absolute; pointer-events:none; display:grid; gap:1px; max-width:58%; text-align:center; color:var(--text-muted); font-size:11px; line-height:1.4 }
+.ringReadout b { font:600 30px/1.15 var(--mono); letter-spacing:-.05em; color:var(--text-primary) }
+#splitKey { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 8px; margin-top:14px; min-height:21px; max-height:77px; overflow:auto; color:var(--text-secondary); font-size:11px }
+#splitKey span { padding:2px 1px; display:inline-flex; align-items:center; gap:5px; cursor:default; border-radius:3px }
+#splitKey b { color:var(--text-primary); font:600 11px var(--mono) }
+#splitKey span:hover { color:var(--text-primary) }
+#splitKey i { flex:none }
+#history tbody tr:hover { background:var(--bg-hover) }
+#history td:nth-child(2) i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:8px }
+#viewOrders .analysisHeading { margin:6px 0 -4px; align-items:center }
+@keyframes barGrow { from { transform:scaleY(0) } to { transform:scaleY(1) } }
+@keyframes ringShow { from { opacity:.25; transform:rotate(-96deg) scale(.94) } }
+@container (max-width:490px) {
+  .xl { font-size:10px }
+  .longSeries .col:first-child .xl { left:-8px }
+  .longSeries .col:last-child .xl { right:-5px }
+  .xl.sparse { display:none }
+}
+@media(max-width:1060px){
+  .orderGraphs { grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr) }
+  .chartSwitch button { padding-inline:7px }
+  .historyStats svg { width:24px; height:24px; top:12px; right:12px; padding:4px }
+  .historyStats>div { padding:14px 38px 14px 14px }
+}
+@media(max-width:880px){
+  .orderGraphs { grid-template-columns:minmax(0,1fr); gap:16px }
+  .orderGraphs>section { min-height:0 }
+  .historyStats #topCourier { font-size:16px }
+  .historyStats>div { padding:14px }
+  .historyStats svg { display:none }
+  .ringBox { width:210px }
+}
+@media(max-width:560px){
+  .historyStats { gap:10px }
+  .historyStats>div { font-size:10px; padding:12px }
+  .historyStats b { font-size:21px; line-height:26px }
+  .historyStats #topCourier { font-size:16px; line-height:26px }
+  .trend .chartSwitch { margin-left:0; width:100%; justify-content:space-between }
+  .trend .chartSwitch button { flex:1; padding-inline:3px }
+  .chartSwitch button { font-size:10px }
+  .trendFoot { flex-wrap:wrap }
+  #chart { min-height:208px }
+  #splitKey { gap:4px 12px }
+  .splitCard .chartSwitch { margin-left:auto }
+  #viewOrders .analysisHeading { margin:4px 0 0 }
+}
+
+
 .legend,.report section>div,#dtab { margin-top:12px }
 .legend i,.tip i,.nm i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:3px }
 .report { gap:20px }
@@ -759,6 +825,203 @@ body:has(#modal:not([hidden])) { overflow:hidden }
 #cv { display:block; max-width:100%; margin:10px auto; background:white; box-shadow:var(--shadow-slip) }
 #toasts { position:fixed; bottom:20px; right:20px; z-index:55; max-width:90%; pointer-events:none }
 .toast { background:var(--text-primary); color:var(--bg-surface); padding:10px 16px; border-radius:9px; box-shadow:var(--shadow-slip); animation:fadeSlideUp .25s ease }
+
+/* Parcel Desk workbench */
+#home { padding:0; border:0; background:none }
+#navCount { padding:0 6px; font:500 11px/16px var(--mono); background:var(--bg-subtle); border-radius:10px }
+.pill-track button { padding-block:4px }
+.steps { gap:16px }
+#loadSample { font-size:12px; gap:6px; padding:3px 10px; border-radius:6px; background:var(--bg-hover); color:var(--text-secondary) }
+#loadSample svg { width:14px; height:14px; color:var(--accent) }
+.upload .heading { gap:10px; margin-bottom:15px }
+.upload .heading:has(#loadSample[hidden]) .hint { margin-left:auto }
+.th { grid-template-columns:28px minmax(0,1fr) auto auto; padding:9px 14px }
+.th img { width:27px; height:34px }
+.thx { border-color:transparent; background:none }
+.cm { font:11px/1.5 var(--mono) }
+.cn,.queue .fn,.queue .sub1,#presetName { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.inspect .heading { margin-bottom:8px }
+#waiting { line-height:16px }
+#checkOverview .stats { grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px 0 12px }
+#checkOverview .st:last-child b { color:var(--accent) }
+#checkOverview .st.warn b { color:var(--warning) }
+#checkOverview .chip { border-radius:6px; font-size:11px; color:var(--text-secondary); background:var(--bg-surface); padding:4px 10px; gap:6px }
+#checkOverview .chip b { font:600 11px var(--mono); color:var(--text-primary) }
+#checkOverview input { appearance:none; width:8px; height:8px; padding:0; border-radius:50%; border:1px solid var(--border-strong); cursor:pointer }
+#checkOverview input:checked { background:var(--accent); border-color:var(--accent) }
+#checkOverview .chip:has(input:not(:checked)) { opacity:.7; text-decoration:line-through }
+#checkDetails { margin-top:12px }
+summary { cursor:pointer; font-size:11px; color:var(--text-secondary); font-weight:500 }
+summary:hover { color:var(--accent) }
+#csvrow { margin:10px 0 }
+#removeDup { background:var(--warning-soft); color:var(--warning); border:none; padding:4px 10px }
+#sumc { min-width:0 }
+#sumc .msg { font-size:11px }
+#sumc .pickTools .msg { padding:4px 8px }
+#sumc .pickTools:has(#quickMin[hidden]) { display:none }
+#checkDetails[open] + .pickTools { display:flex }
+#sumc:has(#sum:empty) #checkDetails { display:none }
+
+/* The setup header stays put while all sections scroll together. */
+#setup { position:sticky; top:120px; padding:16px; display:flex; flex-direction:column; max-height:calc(100dvh - 140px); z-index:5 }
+#setup .heading { gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border-hairline); margin-bottom:12px; flex-wrap:nowrap }
+#setup h2 { font-size:14px; line-height:1.25; white-space:nowrap }
+#setup small { display:block; font-size:10px; margin-top:2px; line-height:1.375 }
+.settingsIcon { width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:8px; color:var(--accent-text); background:var(--accent-soft) }
+.settingsIcon svg { width:14px; height:14px }
+#presets { font-size:11px; padding:6px 10px; gap:4px; font-weight:600 }
+#presets svg { width:12px; height:12px }
+#saved { position:absolute; top:58px; right:15px; width:min(250px,100% - 30px); padding:6px; z-index:4; background:var(--bg-surface); box-shadow:var(--shadow-slip); max-height:min(460px,100dvh - 200px); overflow:auto }
+#saved .row { margin:0; gap:4px }
+#pre button { border:0; text-align:left; font-weight:600; font-size:12px; padding:8px 10px; flex:1 }
+#pre .dg { flex:none }
+#saved>.row { margin-top:6px; border-top:1px solid var(--border-hairline); padding:8px 2px 2px }
+#saved input,#psave { font-size:11px; padding-inline:6px }
+#settingsScroll { overflow-y:auto; padding:0 4px 1px 0; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent }
+#setup .pane,#setup .pairs { gap:4px; grid-template-columns:minmax(0,1fr) }
+#setup .pane+.pane { margin-top:16px; padding-top:12px; border-top:1px solid var(--border-hairline) }
+#setup .heading small { white-space:nowrap }
+#setup :focus-visible { outline-offset:-2px; scroll-margin-block:12px }
+#setup h3 { margin:0 0 2px; font:600 10px/15px var(--mono); text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted) }
+#setup .sw { font-size:12px; padding:8px 10px; align-items:center; line-height:1.25; gap:8px }
+#setup .sw input { margin:0 }
+#setup .pane .row,#setup .hint,#setup .msg { font-size:11px }
+#setup .pane .row { padding:6px 4px }
+#setup [data-dep=inv] .pairs { margin:4px 0 }
+#setup .dis:is([data-dep=inv],[data-dep=shrink],[data-dep=qr],[data-dep=fit]) { display:none }
+#setup .pane input[type=number] { width:64px }
+#paper { position:relative }
+#paperMore summary { position:absolute; right:0; top:0; font-size:10px; max-width:62%; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#paperMore[open] { margin-top:6px }
+#paperMore select { font-size:11px; padding-inline:6px }
+#setup #crow { padding:6px; gap:6px }
+#crow label:not(.sw) { font-size:11px }
+#paper .paperGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:2px }
+.paperGrid button { text-align:left; padding:8px 10px; font-size:11px; line-height:1.25; font-weight:600; background:var(--bg-hover) }
+.paperGrid button[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-text) }
+.paperGrid button:hover { border-color:var(--accent) }
+.segments { display:grid; grid-template-columns:repeat(3,1fr); border-radius:8px; background:var(--bg-subtle); padding:3px; margin-bottom:4px }
+.segments button { background:none; font-size:11px; border:0; padding:5px 1px; color:var(--text-secondary) }
+.segments [aria-pressed=true] { color:var(--text-primary); background:var(--bg-surface); box-shadow:0 1px 3px #0002; border-radius:6px }
+#setup .pane .msg { margin-top:4px; padding:6px 8px }
+#setup .pane .msg:empty { display:none }
+
+/* The queue keeps all three actions in reach at narrower desktop widths. */
+.act button:first-child { background:var(--accent-soft); color:var(--accent-text); padding:6px 10px }
+.act button:first-child:hover { border-color:var(--accent) }
+.act button { padding:5px; color:var(--text-secondary) }
+.act .dg { color:var(--danger) }
+.queue .sub1,.queue .exp { font-size:10px }
+.queue .sub1:nth-child(3) { white-space:normal }
+.queue .fn { cursor:help }
+.queue td { padding-block:11px }
+.queue .fn,.queue .sub1 { width:100% }
+@media(min-width:768px) {
+  .queue { table-layout:fixed }
+  .queue th:first-child { width:78px }
+  .queue th:nth-child(2) { width:110px }
+  .queue th:nth-child(4) { width:132px }
+  .queue th:nth-child(5) { width:188px }
+  .queue td:nth-child(3) { width:auto }
+}
+aside { top:120px; min-width:0 }
+#printer .slip-eject-mask { padding-inline:6px }
+#printer .thermal-slip { padding:14px 16px 16px }
+#printer dl { gap:8px }
+#printer .layout { margin:10px 0 16px }
+#printer .quantity { align-items:center }
+#printer .sliptitle { padding-bottom:16px }
+#printer .readout { font-weight:600; font-size:10px }
+#printer .readout .end { font-weight:400; color:#888 }
+#printer .layout strong { font-size:11px }
+#printer .thermal-slip dd { font-size:11.5px }
+#printer .sliptitle h2 { line-height:20px }
+#printer .slipmarket { font-size:10.5px }
+#printer .slipfoot:has(.combinedPdf) #go { display:none }
+#previewDownload { background:var(--accent); color:var(--bg-surface); flex:none }
+#modal .row { flex-wrap:wrap }
+#pinfo { min-width:0; flex:1 1 220px }
+#history { padding:0; overflow:hidden }
+#history .scrollTable { max-height:520px; overflow:auto }
+#history table { min-width:720px }
+#history :is(td,th) { padding:12px 20px }
+#history th { background:var(--bg-hover); position:sticky; top:0 }
+#history :is(td,th):last-child { text-align:right }
+#history td:first-child { font:600 11px var(--mono) }
+#history td:nth-child(3) { font:11px var(--mono); color:var(--text-secondary) }
+#history td span { color:var(--accent-text); background:var(--accent-soft); padding:3px 9px; border-radius:24px; font-size:11px; white-space:nowrap }
+#history td.empty { padding:28px; text-align:center }
+#historyPager { justify-content:center; padding:10px; border-top:1px solid var(--border-hairline) }
+#topCourier { font:600 19px/34px 'Segoe UI',sans-serif }
+#reprints { color:var(--accent-text) }
+.historyStats { gap:14px }
+.filters { flex-wrap:wrap }
+.filters select,.filters input { padding:6px 9px }
+.filters .search { gap:0; position:relative }
+.search input { padding-left:30px; width:200px }
+.search svg { position:absolute; left:9px; height:14px; color:var(--text-muted) }
+#viewOrders .hint { font-size:12px }
+#viewOrders .heading:first-child { align-items:end }
+#viewOrders .heading:first-child p { margin-top:4px }
+#ordersN { font-size:29px }
+#printing { display:grid; place-items:center; position:fixed; inset:0; z-index:55; padding:16px; background:#10110fa6; backdrop-filter:blur(5px); animation:fadeSlideUp .2s both }
+#printing .barcode,progress { display:block; width:100%; margin-top:15px; accent-color:var(--accent) }
+#printing .printer-led { animation:ledPulse .2s infinite alternate }
+#percent { color:#4DD1AC }
+#toasts .toast { font-size:12px; font-weight:500 }
+@media(min-width:1024px) and (max-width:1320px){
+  .work { grid-template-columns:minmax(230px,1fr) minmax(0,2.12fr) minmax(230px,1fr); gap:14px }
+  #setup { padding:12px }
+  #setup .heading { gap:6px }
+  #presets { padding-inline:6px }
+  .queue :is(td,th) { padding-inline:4px }
+  .queue th:first-child { width:62px }
+  .queue th:nth-child(2) { width:94px }
+  .queue th:nth-child(4) { width:113px }
+  .queue th:nth-child(5) { width:118px }
+  .queue .act button:first-child { font-size:0; gap:0; padding-inline:7px }
+  .queue .act button { padding-inline:4px }
+  #printer .barcode { width:54px }
+  #printer .thermal-slip { padding-inline:12px }
+  .upload .heading .hint { display:none }
+  .dropzone { padding-inline:18px; gap:12px }
+}
+@media(min-width:1024px) and (max-width:1120px){
+  #setup .settingsIcon { display:none }
+  .queue th:first-child { width:53px }
+  .queue th:nth-child(2) { width:85px }
+  .queue :is(th,td):first-child { padding-left:6px }
+  .queue :is(th,td):last-child { padding-right:6px }
+  .queue th { font-size:10px; letter-spacing:0 }
+  #printer .barcode { width:44px }
+  #printer .layout { padding:7px }
+}
+@media(max-width:1023px){
+  #setup { position:relative; top:auto; max-height:none; order:1; z-index:2 }
+  .work aside { order:2 }
+  #settingsScroll { overflow:visible; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; align-items:start }
+  #setup .pane+.pane { margin-top:0 }
+  #setup .pane:nth-child(2) { border:0; padding:0 }
+  #setup #paperMore { margin:0 }
+  #queueBox { order:0 }
+  .filters { margin-left:0 }
+}
+@media(max-width:680px){
+  #settingsScroll { display:block }
+  #setup .pane+.pane,#setup .pane:nth-child(2) { margin-top:16px; padding-top:12px; border-top:1px solid var(--border-hairline) }
+  #navCount { display:none }
+  #loadSample { font-size:11px }
+  .upload:has(.th) .heading .hint { display:none }
+  .filters { width:100% }
+  .filters .search { flex:1; min-width:130px }
+  .filters .search input { width:100% }
+}
+@media(max-width:440px){
+  #checkOverview .stats { gap:5px }
+  #checkOverview .st { padding:8px 6px; letter-spacing:0; font-size:10px }
+  #queueBox .heading .hint { display:none }
+  .filters select { max-width:45% }
+}
 
 /* Narrow screens and motion preferences */
 @media(max-height:740px) and (min-width:1024px) {
@@ -800,7 +1063,6 @@ body:has(#modal:not([hidden])) { overflow:hidden }
   .queue tr td.empty { padding:18px 0 }
   .queue .ord span { display:inline }
   .act button { padding:8px }
-  #rng { margin-left:0 }
 }
 @media(max-width:639px) {
   .wrap { width:calc(100% - 32px) }
@@ -809,7 +1071,7 @@ body:has(#modal:not([hidden])) { overflow:hidden }
   .brand svg { width:28px; height:28px; padding:6px }
   .brand small,#replay,.upload .heading .hint,.topbar nav svg { display:none }
   .topbar>.end { margin:0 }
-  .pill-track button,#rng button { font-size:12px; padding:7px 8px }
+  .pill-track button { font-size:12px; padding:7px 8px }
   #markets { gap:4px; width:100%; padding-inline:8px }
   #markets button { padding:12px 8px; gap:5px }
   .work,#viewOrders { padding-top:20px }
@@ -821,15 +1083,12 @@ body:has(#modal:not([hidden])) { overflow:hidden }
   .browse { margin-left:0 }
   .pairs { grid-template-columns:minmax(0,1fr) }
   .stats { grid-template-columns:repeat(2,1fr) }
-  #tabs { gap:12px; justify-content:space-between }
   #csvrow { width:100%; gap:4px }
   #csvrow button { flex:1; padding-inline:4px }
   #queueBox .heading { padding:14px 16px; gap:6px }
   #queueBox .hint { font-size:10px }
   .th { padding:8px; gap:6px }
   .ov { max-width:60px }
-  .xl,.val { font-size:9px }
-  .plot { margin-inline:26px 10px }
   #viewOrders .heading { gap:6px }
   #modal { padding:8px }
   #modal>div { padding:10px }
@@ -838,14 +1097,13 @@ body:has(#modal:not([hidden])) { overflow:hidden }
 }
 @media(max-width:380px) {
   .topbar .brand { font-size:12px }
-  #tabs button { font-size:12px }
   .wrap:not(#markets) { width:calc(100% - 20px) }
-  #rng button { padding-inline:6px }
 }
 @media(max-width:340px) { .topbar .brand span { display:none } }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important; animation:none!important }
   #intro,#replay { display:none }
+  #printing .boot-slip-paper { transform:none }
   .parcel-cube { transform:rotateX(-24deg) rotateY(-35deg) }
   .card-3d-lift:hover { transform:none }
 }
@@ -882,11 +1140,11 @@ body:has(#modal:not([hidden])) { overflow:hidden }
 </div>
 <header>
   <div class="wrap row topbar">
-    <div class="brand"><svg><use href="#box"/></svg><span>Parcel Desk<small>Label Studio</small></span></div>
+    <button id="home" class="brand"><svg><use href="#box"/></svg><span>Parcel Desk<small>Label Studio</small></span></button>
     <nav class="pill-track" aria-label="Primary navigation">
       <span class="pill-slider"></span>
       <button data-view="tool"><svg><use href="#print"/></svg>Print labels</button>
-      <button data-view="orders"><svg><use href="#bars"/></svg>Orders</button>
+      <button data-view="orders"><svg><use href="#bars"/></svg>Orders <span id="navCount">0</span></button>
     </nav>
     <div class="row end">
       <span class="local row">100% Local Processing</span>
@@ -907,11 +1165,60 @@ body:has(#modal:not([hidden])) { overflow:hidden }
 </header>
 <div id="viewTool">
 <main class="wrap work">
+<section id="setup" class="surface-card animate-in delay-1" aria-label="Print setup">
+  <div class="heading">
+    <span class="settingsIcon"><svg viewBox="0 0 24 24"><path d="M3 5h6m4 0h8M3 12h12m4 0h2M3 19h3m4 0h11M10 3v4m6 3v4m-9 3v4"/></svg></span>
+    <div><h2>Print setup</h2><small>Smart defaults ready</small></div>
+    <button id="presets" class="end row" aria-expanded="false" aria-controls="saved" title="Print presets"><span id="presetName">Standard</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div id="saved" hidden><div id="pre"></div><div class="row"><input id="pname" placeholder="Preset name" aria-label="Preset name"><button id="psave">Save preset</button></div></div>
+  <div id="settingsScroll">
+    <div class="pane" id="paper">
+      <h3>Paper size</h3>
+      <div class="paperGrid" role="group" aria-label="Paper size">
+        <button data-stock="x">Original<small>Native PDF</small></button>
+        <button data-stock="46">4 × 6 Thermal<small>4 × 6 inches</small></button>
+        <button data-stock="a4">A4 (4-up)<small>4 per page</small></button>
+        <button data-stock="pairs"><span id="invoiceLayout">A4 (2-up)</span><small>With invoices</small></button>
+      </div>
+      <details id="paperMore"><summary>More paper options</summary>
+<div data-dep="a4off"><label class="row">Paper size <select id="out"><option value="x">Original</option><option value="100100" data-plat="Meesho,Flipkart">100 × 100 mm</option><option value="12575" data-plat="Meesho,Flipkart">125 × 75 mm</option><option value="46">4 × 6 in</option><option value="46r">4 × 6 in rotated</option><option value="44">4 × 4 in</option><option value="35">3 × 5 in</option><option value="100150">100 × 150 mm</option><option value="custom">Custom</option></select></label>
+<label class="sw" id="trimRow" hidden><input type="checkbox" data-o="trim"><span>Trim white margins<small>Fit each page to its printed content. Turn off for exact paper dimensions.</small></span></label>
+<div class="row" id="crow"><label>Width<input type="number" id="cw" min="1"></label><label>Height<input type="number" id="chh" min="1"></label><label>Units<select id="cu"><option>mm</option><option>in</option></select></label><label>Margin (mm)<input id="cm" type="number" min="0" max="30" step="0.5"></label><label class="sw"><input type="checkbox" data-o="crot"><span>Rotate</span></label></div></div>
+<label class="sw"><input type="checkbox" data-o="a4"><span>A4 sheet · 4 labels, or 2 with invoices</span></label><label class="sw"><input type="checkbox" data-o="merge"><span>Merge files into one PDF<small>Create one download for the whole batch</small></span></label></details>
+    </div>
+    <div class="pane" id="sort"><h3>Sort order</h3><div class="pairs"><label class="sw"><input type="checkbox" data-o="sort"><span>Sort by courier<small>Group labels by delivery partner</small></span></label>
+<label class="sw"><input type="checkbox" data-o="sold"><span>Sort by seller (Sold By)<small>Keep each seller’s orders together</small></span></label>
+<label class="sw" data-plat="Meesho" data-dep="sort"><input type="checkbox" data-o="vm"><span>Group Valmoexpress with Valmo<small>Combine both courier names</small></span></label>
+<label class="sw" data-plat="Flipkart"><input type="checkbox" data-o="plastic"><span>Plastic packaging first, then NPP<small>Group parcels by packaging type</small></span></label>
+<label class="sw" data-plat="Flipkart"><input type="checkbox" data-o="large"><span>Large parcels last<small>Move large packages to the end</small></span></label>
+<label class="sw"><input type="checkbox" data-o="sku"><span>Sort by SKU and size<small>Keep matching items together for picking</small></span></label>
+<label class="sw"><input type="checkbox" data-o="multi"><span>Multi-item orders last<small>Pack single-item orders first</small></span></label>
+<label class="sw"><input type="checkbox" data-o="repb"><span>Repeat customers last<small>Group orders from repeat buyers at the end</small></span></label>
+<label class="sw"><input type="checkbox" data-o="sep"><span>Insert a separator page<small>Mark the start of orders sorted last</small></span></label></div></div>
+    <div class="pane" id="label"><h3>Label &amp; invoice</h3>
+<label class="sw"><input type="checkbox" data-o="inv"><span>Keep invoice<small>Include the invoice when available</small></span></label>
+<div data-dep="inv" data-plat="Meesho"><div class="pairs"><label class="sw"><input type="checkbox" data-o="nc"><span>No crop</span></label>
+<label class="sw"><input type="checkbox" data-o="fit"><span>Fit invoice for 4 × 4</span></label>
+<label class="sw" data-dep="fit"><input type="checkbox" data-o="shrink"><span>Shrink invoice</span></label>
+<div data-dep="shrink" class="row"><input type="range" aria-label="Shrink percentage" id="shr" min="50" max="100" step="5"><span id="shrv"></span></div></div></div>
+<div class="pairs"><label class="sw"><input type="checkbox" data-o="dt"><span>Print date and time<small>Add a timestamp to the label</small></span></label>
+<label class="sw"><input type="checkbox" data-o="pn"><span>Print page number<small>Show each label’s position in the batch</small></span></label>
+<label class="sw" data-plat="Meesho,Amazon,Snapdeal"><input type="checkbox" data-o="skut"><span>Larger SKU and size strip</span></label>
+<label class="sw" data-plat="Meesho"><input type="checkbox" data-o="qr"><span>Store link QR code</span></label></div>
+<div data-dep="qr" data-plat="Meesho"><input type="url" id="store" aria-label="Store link" placeholder="https://your-store-link"><span id="qrm"></span></div></div>
+    <div class="pane" id="picklist"><h3>Picklist</h3>
+      <div class="segments" role="group" aria-label="Picklist"><button data-pick="off">Off</button><button data-pick="min">Minimum</button><button data-pick="all">Always</button></div>
+      <label class="sw"><input type="checkbox" data-o="pl"><span>Add picklist at the end of the labels PDF</span></label><label class="row" data-dep="pl">Minimum orders for picklist<input id="pln" type="number" min="1" step="1" value="1"></label><div class="msg" id="decision"></div><p class="hint">The picklist comes last, after any invoices and repeat-customer list. Set the minimum to 1 to include it in every PDF. ORD counts parcels and QTY shows pieces per parcel for each SKU.</p><label class="sw"><input type="checkbox" data-o="rep"><span>Include repeat customer list<small>List customers with multiple orders</small></span></label></div>
+    <div class="pane" id="checks"><h3>Safety checks</h3><label class="sw"><input type="checkbox" data-o="dedupe"><span>Remove duplicate labels<small>Keep one copy of each duplicate order</small></span></label><label class="sw"><input type="checkbox" data-o="skipprev"><span>Skip previously printed orders<small>Check against this browser’s print history</small></span></label><div class="row"><span class="hint" id="chk"></span><button id="clrh">Clear printed history</button></div></div>
+  </div>
+</section>
 <div class="steps">
   <section class="surface-card card-3d-lift upload animate-in delay-1">
     <div class="heading">
       <b class="step-badge active">1</b><h2>Add PDFs</h2><span id="uploadCount" class="count" hidden></span>
-      <span class="end row hint"><svg><use href="#lock"/></svg>Files stay in this browser</span>
+      <button id="loadSample" class="end row"><svg viewBox="0 0 24 24"><path d="M5 12V2h10l5 5v15H6m8-20v6h6M2 17h8m-4-4v8"/></svg>Load sample PDFs</button>
+      <span class="row hint"><svg><use href="#lock"/></svg>Files stay in this browser</span>
     </div>
     <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
     <button class="dropzone row" id="drop">
@@ -932,47 +1239,23 @@ body:has(#modal:not([hidden])) { overflow:hidden }
     <div id="thumbs"></div><div id="alert" role="alert" hidden></div><div id="beta" class="msg" hidden></div>
   </section>
   <section class="surface-card card-3d-lift inspect animate-in delay-2">
-    <div class="heading"><b class="step-badge">2</b><h2>Check orders</h2><div id="csvrow" class="end row" hidden><button id="csv1">Picklist CSV</button><button id="csv2">All orders CSV</button></div></div>
+    <div class="heading"><b class="step-badge">2</b><h2>Check orders</h2><button id="removeDup" class="end" hidden>Remove duplicates</button></div>
 <div id="waiting" class="row hint"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2M3 12h18"/></svg>Add a PDF to check orders, couriers, SKUs and duplicate labels.</div>
-<div id="sumc" hidden><div id="sum" aria-live="polite"></div><div class="pickTools"><div id="pickCheck" class="msg" aria-live="polite"></div><button id="quickMin" hidden></button></div></div></section>
+<div id="sumc" hidden>
+  <div id="checkOverview" aria-live="polite"></div>
+  <details id="checkDetails"><summary>Order details and CSV exports</summary>
+    <div id="csvrow" class="row" hidden><button id="csv1">Picklist CSV</button><button id="csv2">All orders CSV</button></div>
+    <div id="sum"></div>
+  </details>
+  <div class="pickTools"><div id="pickCheck" class="msg" aria-live="polite"></div><button id="quickMin" hidden></button></div></div></section>
 <section id="queueBox" class="surface-card card-3d-lift animate-in delay-3"><div class="heading"><svg><use href="#queue"/></svg><h2>Print queue</h2><span id="queueCount" class="count">0</span><span class="end hint font-mono-num">Auto-clears after 30 min</span></div>
 <table class="queue"><thead><tr><th>Orders</th><th>Marketplace</th><th>File</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ptb"></tbody></table></section>
-<section id="setup" class="surface-card card-3d-lift animate-in delay-3">
-<div class="heading"><b class="step-badge active">3</b><h2>Print setup</h2><button id="presets" class="end row" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Presets <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
-<div id="saved" hidden><div id="pre" class="chips"></div><div class="row"><input id="pname" placeholder="Preset name" aria-label="Preset name"><button id="psave">Save preset</button></div></div>
-<nav id="tabs" aria-label="Print setup"><span class="subtab-indicator"></span><button data-pane="sort" class="on">Sort</button><button data-pane="label">Label</button><button data-pane="paper">Paper</button><button data-pane="picklist">Picklist</button><button data-pane="checks">Checks</button></nav>
-<div class="pane" id="sort"><div class="pairs"><label class="sw"><input type="checkbox" data-o="sort"><span>Sort by courier<small>Group labels by delivery partner</small></span></label>
-<label class="sw"><input type="checkbox" data-o="sold"><span>Sort by seller (Sold By)<small>Keep each seller’s orders together</small></span></label>
-<label class="sw" data-plat="Meesho" data-dep="sort"><input type="checkbox" data-o="vm"><span>Group Valmoexpress with Valmo<small>Combine both courier names</small></span></label>
-<label class="sw" data-plat="Flipkart"><input type="checkbox" data-o="plastic"><span>Plastic packaging first, then NPP<small>Group parcels by packaging type</small></span></label>
-<label class="sw" data-plat="Flipkart"><input type="checkbox" data-o="large"><span>Large parcels last<small>Move large packages to the end</small></span></label>
-<label class="sw"><input type="checkbox" data-o="sku"><span>Sort by SKU and size<small>Keep matching items together for picking</small></span></label>
-<label class="sw"><input type="checkbox" data-o="multi"><span>Multi-item orders last<small>Pack single-item orders first</small></span></label>
-<label class="sw"><input type="checkbox" data-o="repb"><span>Repeat customers last<small>Group orders from repeat buyers at the end</small></span></label>
-<label class="sw"><input type="checkbox" data-o="sep"><span>Insert a separator page<small>Mark the start of orders sorted last</small></span></label></div></div>
-<div class="pane" id="label" hidden>
-<label class="sw"><input type="checkbox" data-o="inv"><span>Keep invoice<small>Include the invoice when available</small></span></label>
-<div data-dep="inv" data-plat="Meesho"><div class="pairs"><label class="sw"><input type="checkbox" data-o="nc"><span>No crop</span></label>
-<label class="sw"><input type="checkbox" data-o="fit"><span>Fit invoice for 4 × 4</span></label>
-<label class="sw" data-dep="fit"><input type="checkbox" data-o="shrink"><span>Shrink invoice</span></label>
-<div data-dep="shrink" class="row"><input type="range" aria-label="Shrink percentage" id="shr" min="50" max="100" step="5"><span id="shrv"></span></div></div></div>
-<div class="pairs"><label class="sw"><input type="checkbox" data-o="dt"><span>Print date and time<small>Add a timestamp to the label</small></span></label>
-<label class="sw"><input type="checkbox" data-o="pn"><span>Print page number<small>Show each label’s position in the batch</small></span></label>
-<label class="sw" data-plat="Meesho,Amazon,Snapdeal"><input type="checkbox" data-o="skut"><span>Larger SKU and size strip</span></label>
-<label class="sw" data-plat="Meesho"><input type="checkbox" data-o="qr"><span>Store link QR code</span></label></div>
-<div data-dep="qr" data-plat="Meesho"><input type="url" id="store" aria-label="Store link" placeholder="https://your-store-link"><span id="qrm"></span></div></div>
-<div class="pane" id="paper" hidden>
-<div data-dep="a4off"><label class="row">Paper size <select id="out"><option value="x">Original</option><option value="46">4 × 6 in</option><option value="46r">4 × 6 in rotated</option><option value="44">4 × 4 in</option><option value="35">3 × 5 in</option><option value="100150">100 × 150 mm</option><option value="custom">Custom</option></select></label>
-<div class="row" id="crow"><label>Width<input type="number" id="cw" min="1"></label><label>Height<input type="number" id="chh" min="1"></label><label>Units<select id="cu"><option>mm</option><option>in</option></select></label><label>Margin (mm)<input id="cm" type="number" min="0" max="30" step="0.5"></label><label class="sw"><input type="checkbox" data-o="crot"><span>Rotate</span></label></div></div>
-<label class="sw"><input type="checkbox" data-o="a4"><span>A4 sheet · 4 labels, or 2 with invoices</span></label><label class="sw"><input type="checkbox" data-o="merge"><span>Merge files into one PDF<small>Create one download for the whole batch</small></span></label></div>
-<div class="pane" id="picklist" hidden><label class="sw"><input type="checkbox" data-o="pl"><span>Add picklist at the end of the labels PDF</span></label><label class="row" data-dep="pl">Minimum orders for picklist<input id="pln" type="number" min="1" step="1" value="10"></label><div class="msg" id="decision"></div><p class="hint">The picklist comes last, after any invoices and repeat-customer list. Set the minimum to 1 to include it in every PDF. ORD counts parcels and QTY shows pieces per parcel for each SKU.</p><label class="sw"><input type="checkbox" data-o="rep"><span>Include repeat customer list<small>List customers with multiple orders</small></span></label></div>
-<div class="pane" id="checks" hidden><label class="sw"><input type="checkbox" data-o="dedupe"><span>Remove duplicate labels<small>Keep one copy of each duplicate order</small></span></label><label class="sw"><input type="checkbox" data-o="skipprev"><span>Skip previously printed orders<small>Check against this browser’s print history</small></span></label><div class="row"><span class="hint" id="chk"></span><button id="clrh">Clear printed history</button></div></div>
-</section>
+
 </div>
 <aside class="perspective-stage animate-in delay-2">
   <div class="tilt-card" id="printer">
     <div class="printer-housing">
-  <div class="readout row"><span class="printer-led"></span><span><span class="idle">Ready</span><span class="running">Generating…</span></span><span class="end">Thermal feed</span></div>
+  <div class="readout row"><span class="printer-led"></span><span><span class="idle">Ready · Local</span><span class="running">Generating…</span></span><span class="end">Thermal feed</span></div>
   <div class="printer-slot"></div>
 </div>
     <div class="slip-eject-mask">
@@ -1013,16 +1296,71 @@ body:has(#modal:not([hidden])) { overflow:hidden }
 </main>
 </div>
 <main id="viewOrders" class="wrap" hidden>
-<div class="heading"><div><h1>Processed Orders</h1><p class="hint">Order history across marketplaces, stored in this browser.</p></div><div class="row end" id="rng"><button data-r="today">Today</button><button class="on" data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="m">This month</button></div></div>
+<div class="heading"><div><h1>Processed Orders</h1><p class="hint">All orders saved in this browser. Each order counts once, even when reprinted.</p></div><div class="row end filters">
+    <label class="row search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="orderSearch" placeholder="Search ID, SKU, courier…" aria-label="Search orders"></label>
+    <select id="orderMarket" aria-label="Marketplace"><option value="">All marketplaces</option></select>
+  </div>
+</div>
+<div class="numbers historyStats">
+  <div>Orders processed<b id="recorded">0</b><svg aria-hidden="true"><use href="#box"/></svg></div>
+  <div>Marketplaces<b id="marketCount">0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v10h16V11M9 21v-7h6v7M2 8l2-5h16l2 5a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2Z"/></svg></div>
+  <div>Top courier<b id="topCourier">—</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18H2V5h13v13H8m7-10h4l3 5v5h-1m-6 0h1"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg></div>
+  <div>Repeat labels<b id="reprints">0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4M20 6H8a5 5 0 0 0-5 5m5 11-4-4 4-4m-4 4h12a5 5 0 0 0 5-5"/></svg></div>
+</div>
+<div class="orderGraphs">
+  <section class="surface-card trend" aria-labelledby="trendTitle">
+    <div class="heading">
+      <div><h2 id="trendTitle">Labels processed</h2><p class="hint" id="rlabel"></p></div>
+      <div id="rng" class="chartSwitch end" role="group" aria-label="Chart date range">
+        <button data-r="today">Today</button><button data-r="7" aria-pressed="true">7 days</button><button data-r="30">30 days</button><button data-r="m">This month</button>
+      </div>
+    </div>
+    <div id="chart" role="group" aria-label="Daily order counts"></div>
+    <div id="dtab" hidden></div>
+    <div class="trendFoot row">
+      <span><i></i><strong id="periodCount">0</strong> <span id="periodText"></span></span>
+      <button id="tbtog" class="end row" aria-controls="dtab">Show as table</button>
+    </div>
+  </section>
+  <section class="surface-card splitCard" aria-labelledby="splitTitle">
+    <div class="heading">
+      <div><h2 id="splitTitle">Volume split</h2><p class="hint" id="splitCaption">By marketplace</p></div>
+      <div class="chartSwitch end" id="splitSwitch" role="group" aria-label="Group volume by">
+        <button data-split="plat" aria-pressed="true">Channel</button><button data-split="courier" aria-pressed="false">Courier</button>
+      </div>
+    </div>
+    <div class="ringBox">
+      <svg id="ring" viewBox="0 0 220 220" role="img" aria-label="Volume split"></svg>
+      <div class="ringReadout"><b id="ringCount">0</b><span id="ringLabel">Orders</span></div>
+    </div>
+    <div id="splitKey"></div>
+  </section>
+</div>
+
+
+<section class="surface-card" id="history">
+  <div class="scrollTable"><table><thead><tr><th>AWB / Order ID</th><th>Marketplace</th><th>SKU &amp; size</th><th>Courier</th><th>Qty</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+  <div class="row" id="historyPager" hidden><button id="backOrders">Previous</button><span id="pageLabel"></span><button id="moreOrders">Next</button></div>
+</section>
+<div class="heading analysisHeading"><h2>Order breakdown</h2><span id="breakdownPeriod" class="hint end"></span></div>
 <div class="numbers"><div>Today<b id="o_today"></b></div><div>This month<b id="o_month"></b></div><div><span id="o_rl"></span><b id="o_range"></b><small id="o_cust"></small></div><div>Repeat labels<b id="o_rep"></b></div></div>
-<section class="surface-card"><div class="heading"><h2>Daily orders</h2><span id="rlabel" class="hint"></span><button id="tbtog" class="end">Show as table</button></div><div id="legend" class="legend"></div><div id="chart"></div><div id="dtab" hidden></div></section>
+
 <div class="report">
 <section class="surface-card"><h2>Marketplace share</h2><div id="mshare"></div></section>
 <section class="surface-card"><h2>Couriers</h2><div id="cour"></div></section>
 <section class="surface-card"><h2>Top SKUs</h2><div id="tsku"></div></section>
 <section class="surface-card"><h2>Payments</h2><div id="payb"></div></section>
-</div><div class="row"><span class="hint">Each order counts once, even when reprinted.</span><button id="oclr" class="end dg">Clear stats</button></div></main>
-<div id="modal" hidden role="dialog" aria-modal="true" aria-label="PDF preview"><div><div class="row"><span id="pinfo"></span><button id="mx" class="end">Close</button></div><div class="row previewNav"><button id="prevPage">Previous</button><button id="nextPage">Next</button><button id="pickOnly" hidden>Picklist only</button><button id="jumpPick" class="end" hidden>View picklist</button></div><canvas id="cv"></canvas></div></div>
+</div><div class="row"><span class="hint">Daily counts use the date each order was first processed.</span><button id="oclr" class="end dg">Clear stats</button></div></main>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-label="PDF preview"><div><div class="row"><span id="pinfo"></span><button id="previewDownload" class="end row">Download PDF</button><button id="mx">Close</button></div><div class="row previewNav"><button id="prevPage">Previous</button><button id="nextPage">Next</button><button id="pickOnly" hidden>Picklist only</button><button id="jumpPick" class="end" hidden>View picklist</button></div><canvas id="cv"></canvas></div></div>
+<div id="printing" hidden role="status">
+  <div class="printer-loader-unit">
+    <div class="printer-housing"><div class="readout row"><span class="printer-led"></span>Printing batch…<b id="percent" class="end">0%</b></div><div class="printer-slot"></div></div>
+    <div class="slip-eject-mask"><div class="boot-slip-paper ejecting"><div class="slip-mkt-stripe"></div>
+      <div class="thermal-slip"><strong id="stage"></strong><progress id="jobProgress" max="1" value="0"></progress><div class="barcode"></div></div>
+      <div class="slip-tear"></div>
+    </div></div>
+  </div>
+</div>
 <div id="toasts" role="status"></div>
 <style>/* Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
@@ -3741,16 +4079,35 @@ function readAmazonStrip(r,txt){
     qty:String(items.reduce((sum,t)=>sum+Number(t.qty),0)),gl:{left:0,right:r.W,top:r.H,bottom:0}});
   return true;
 }
+// Meesho Label Cropper treats each Meesho or Flipkart page as a complete label.
+const usesPageCrop=platform=>platform==="Meesho"||platform==="Flipkart";
+// Meesho invoices end at different heights. Include the bottom rule beneath
+// the final line of text and leave two PDF points before the SKU strip.
+function meeshoBottom({w,h,d},height){
+  for(let y=h-1;y>=0;y--){
+    for(let i=y*w*4,end=i+w*4;i<end;i+=4){
+      if(Math.min(d[i],d[i+1],d[i+2])<235)return Math.max(0,height-y-1-2);
+    }
+  }
+  return null;
+}
 async function analyze(pg,vm,rend){
+  const pageCrop=usesPageCrop(PLATFORM);
   const vp=pg.getViewport({scale:1}),H=vp.height,W=vp.width;
   const r={W,H,lb:H*0.57,ib:H*0.21,courier:"Other",sku:"",size:"",qty:"1",color:"",order:"",sold:"Unknown",oid:"",pay:"-",plat:"?",cust:"",pin:"",st:null,ok:false,
     gl:{left:0,right:W-3,top:H,bottom:H*0.57},gi:{left:0,right:W-3,top:H*0.57,bottom:H*0.21}};
   try{
     const it=(await pg.getTextContent()).items.filter(x=>x.str&&x.str.trim());
     if(!it.length){
-      const bounds=inkBox(await rend(pg),W,H);
-      if(bounds){r.image=true;r.gl=bounds}
-      else r.blank=true;
+      const img=await rend(pg);
+      if(PLATFORM==="Meesho"){
+        r.printBottom=meeshoBottom(img,H);
+        if(r.printBottom===null)r.blank=true;
+      }else{
+        const bounds=inkBox(img,W,H);
+        if(!bounds)r.blank=true;
+        else if(!pageCrop){r.image=true;r.gl=bounds}
+      }
       return r;
     }
     const txt=it.map(x=>x.str).join(" ").replace(/\s+/g," ");
@@ -3758,16 +4115,18 @@ async function analyze(pg,vm,rend){
     if(/^(?:Picklist\b.*?\bTotal (?:labels|orders)\s*:|ORD QTY Size Colou?r SKU\b|Repeat customer orders list\b|SEPARATE ORDERS\b)/i.test(txt)){
       return {summary:true};
     }
-    if(PLATFORM==="Amazon"&&/^SKU:\s*/i.test(txt)&&readAmazonStrip(r,txt))return r;
-    const taxPage=/Tax\s+Invoice/i.test(txt);
-    const order=txt.match(/Order\s+Number\s*:\s*(\d{3}-\d{7}-\d{7})\b/i)?.[1]||
-      (taxPage&&txt.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0]);
-    if(order && (taxPage||PLATFORM==="Amazon")){amazonInvoice(r,it,txt,order);return r}
-    if(/SUBORDER CODE\s*\|\s*SKU CODE/i.test(txt) || (W>H && /SUBORDER NO\.\s*:/i.test(txt) && /snapdeal/i.test(txt))){
-      await snapdealPage(pg,it,txt,r,rend);return r
-    }
-    if(PLATFORM==="Amazon"&&taxPage&&/amazon|amzn/i.test(txt)){
-      Object.assign(r,{ok:true,plat:"Amazon",unidentifiedInvoice:true});return r;
+    if(!pageCrop){
+      if(PLATFORM==="Amazon"&&/^SKU:\s*/i.test(txt)&&readAmazonStrip(r,txt))return r;
+      const taxPage=/Tax\s+Invoice/i.test(txt);
+      const order=txt.match(/Order\s+Number\s*:\s*(\d{3}-\d{7}-\d{7})\b/i)?.[1]||
+        (taxPage&&txt.match(/\b\d{3}-\d{7}-\d{7}\b/)?.[0]);
+      if(order && (taxPage||PLATFORM==="Amazon")){amazonInvoice(r,it,txt,order);return r}
+      if(/SUBORDER CODE\s*\|\s*SKU CODE/i.test(txt) || (W>H && /SUBORDER NO\.\s*:/i.test(txt) && /snapdeal/i.test(txt))){
+        await snapdealPage(pg,it,txt,r,rend);return r
+      }
+      if(PLATFORM==="Amazon"&&taxPage&&/amazon|amzn/i.test(txt)){
+        Object.assign(r,{ok:true,plat:"Amazon",unidentifiedInvoice:true});return r;
+      }
     }
     const hd=txt.indexOf("Product Details")>0?txt.slice(0,txt.indexOf("Product Details")):txt;
     r.pay=/Prepaid/i.test(hd)?"Prepaid":/\bCOD\b/.test(hd)?"COD":/payable amount/i.test(hd)?"Check app":"-";
@@ -3789,7 +4148,12 @@ async function analyze(pg,vm,rend){
     else if(r.plat==="Myntra"||r.plat==="Snapdeal"||r.plat==="Amazon"){gParse(txt,r);await geo(pg,it,r,rend)}
     else{const lb=Math.max(0,r.lb),ib=Math.max(0,r.ib);r.gl={left:0,right:W-3,top:H,bottom:lb};r.gi={left:0,right:W-3,top:lb,bottom:ib}}
     r.ok=true;
-  }catch(e){throw Error("Page "+pg.pageNumber+" could not be read. "+e.message)}
+    if(PLATFORM==="Meesho"&&r.plat==="Meesho"){
+      r.printBottom=meeshoBottom(await rend(pg),H);
+    }
+  }catch(e){
+    if(!pageCrop)throw Error("Page "+pg.pageNumber+" could not be read. "+e.message);
+  }
   return r;
 }
 
@@ -3799,10 +4163,19 @@ const $=id=>document.getElementById(id);
 let VIEW="tool";
 const PLATS=["Meesho","Flipkart","Amazon","Myntra","Snapdeal"],BETA=new Set(["Amazon","Myntra","Snapdeal"]);
 let PLATFORM="Meesho";try{const q=localStorage.getItem("mlc_plat");if(PLATS.includes(q))PLATFORM=q}catch(e){}
-const DEF={sort:true,vm:true,sku:true,sold:false,plastic:false,large:false,multi:true,repb:false,sep:false,inv:true,nc:false,fit:true,shrink:false,shr:80,skut:true,dt:true,pn:false,qr:false,store:"",merge:true,a4:false,rep:true,pl:true,pln:10,out:"46",dedupe:true,skipprev:false,cw:100,chh:150,cu:"mm",cm:2,crot:false};
-const FKD={inv:false,sold:true,multi:false,dt:false,skut:true,nc:false,fit:true};
-const singleOrder={...FKD,pln:1};
-const DEFP={Meesho:{},Flipkart:FKD,Amazon:singleOrder,Myntra:singleOrder,Snapdeal:{...singleOrder,skut:false}};
+const DEF={sort:true,vm:true,sku:true,sold:false,plastic:false,large:false,multi:false,repb:false,sep:false,inv:true,nc:false,fit:true,shrink:false,shr:80,skut:true,dt:true,pn:false,qr:false,store:"",merge:true,a4:false,rep:true,pl:true,pln:1,out:"46",dedupe:true,skipprev:false,cw:100,chh:150,cu:"mm",cm:2,crot:false};
+const courierFirst=p=>["Meesho","Flipkart","Myntra"].includes(p);
+const labelOnly={inv:false,dt:false};
+const DEFP={
+  Meesho:{out:"x",trim:true},
+  Flipkart:{...labelOnly,out:"12575",trim:true},
+  Myntra:labelOnly,
+  Amazon:{...labelOnly,sold:true},
+  Snapdeal:{...labelOnly,sold:true,skut:false}
+};
+const labelStock=m=>m==="100100"||m==="12575";
+const canTrim=()=>usesPageCrop(PLATFORM)&&labelStock(S.out)&&!S.a4&&!(S.inv&&S.nc);
+const trimEnabled=()=>canTrim()&&S.trim;
 const S={};
 function loadS(p){
   Object.keys(S).forEach(k=>delete S[k]);
@@ -3810,25 +4183,32 @@ function loadS(p){
   try{
     const prefs=JSON.parse(localStorage.getItem("mlc9_"+p)||"{}");
     Object.assign(S,prefs);
-    // Replace the previous variable-size default once. Keep deliberate paper choices afterwards.
-    if(!prefs.paperV2&&!S.a4&&S.out==="x")S.out="46";
-    // Upgrade the old ten-order default once. Keep later changes to the controls.
-    if(DEFP[p].pln===1&&!prefs.picklistV2){
+    if(!usesPageCrop(p)&&labelStock(S.out))S.out=DEF.out;
+    // Upgrade the old Original and 4 × 6 defaults once, preserving later paper choices.
+    if(usesPageCrop(p)&&!prefs.paperV3&&["x","46"].includes(S.out))S.out=DEFP[p].out;
+    // Move the old auto-trim default to original width once. Preserve exact stock choices.
+    if(p==="Meesho"&&!prefs.originalWidthV1&&S.out==="100100"&&S.trim)S.out="x";
+    if(!usesPageCrop(p)&&!prefs.paperV2&&!S.a4&&S.out==="x")S.out="46";
+    // Previous settings put sellers or multi-item parcels ahead of the courier.
+    // Apply the new defaults once and keep subsequent changes to the controls.
+    if(courierFirst(p)?!prefs.courierFirstV1:!prefs.picklistV2){
+      if(courierFirst(p))Object.assign(S,{sort:true,sku:true,sold:false,multi:false});
       S.pl=true;
-      if(Number(prefs.pln)===10)S.pln=1;
+      if(Number(prefs.pln)===10)S.pln=DEF.pln;
       if(p==="Snapdeal")S.skut=false;
     }
   }catch{}
-  S.pln=Math.max(1,parseInt(S.pln)||DEFP[p].pln||DEF.pln);
+  S.pln=Math.max(1,parseInt(S.pln)||DEF.pln);
 }
 loadS(PLATFORM);
-const save=()=>{try{localStorage.setItem("mlc9_"+PLATFORM,JSON.stringify({...S,stripOption:true,picklistV2:true,paperV2:true}))}catch(e){}};
+const save=()=>{try{localStorage.setItem("mlc9_"+PLATFORM,JSON.stringify({...S,stripOption:true,picklistV2:true,courierFirstV1:true,paperV2:true,paperV3:true,originalWidthV1:true}))}catch(e){}};
 const workerURL=URL.createObjectURL(new Blob([$("worker").textContent],{type:"text/javascript"}));
 pdfjsLib.GlobalWorkerOptions.workerSrc=workerURL;
 let sharedWorker;
 try{sharedWorker=new pdfjsLib.PDFWorker({port:new Worker(workerURL)})}catch{}
 const openPDF=data=>pdfjsLib.getDocument({data:new Uint8Array(data),worker:sharedWorker,isEvalSupported:false}).promise;
 let scanId=0,warnings=[];
+const sampleFiles=new WeakSet();
 let files=[],A=null,RC=null,RCkey="";const skip=new Set();
 const san=s=>String(s).replace(/[^\x20-\x7E\xA0-\xFF]/g,"?");
 const mk=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -3836,6 +4216,7 @@ let FS=[],NOTE=[];
 function applyPlat(){document.querySelectorAll("[data-plat]").forEach(el=>{el.hidden=!el.dataset.plat.split(",").includes(PLATFORM)})}
 function dep(){
   applyPlat();
+  syncOut();
   document.querySelectorAll("[data-dep]").forEach(el=>{const k=el.dataset.dep;const on=k==="a4off"?!S.a4:!!S[k];el.classList.toggle("dis",!on);el.inert=!on});
   $("shrv").textContent=S.shr+"%";
 }
@@ -3847,7 +4228,11 @@ document.querySelectorAll("[data-o]").forEach(cb=>{cb.checked=!!S[cb.dataset.o];
 })});
 function sync(){document.querySelectorAll("[data-o]").forEach(c=>c.checked=!!S[c.dataset.o]);
   $("store").value=S.store;$("shr").value=S.shr;$("pln").value=S.pln;$("out").value=S.out;$("cw").value=S.cw;$("chh").value=S.chh;$("cu").value=S.cu;$("cm").value=S.cm;syncOut()}
-function syncOut(){$("crow").hidden=S.out!=="custom"}
+function syncOut(){
+  $("out").querySelector('[value="x"]').textContent=PLATFORM==="Meesho"?"Original width":"Original";
+  $("crow").hidden=S.out!=="custom";
+  $("trimRow").hidden=!canTrim();
+}
 $("shr").value=S.shr;$("shr").addEventListener("input",e=>{S.shr=+e.target.value;save();dep()});
 $("pln").value=S.pln;$("pln").addEventListener("input",e=>{S.pln=Math.max(1,parseInt(e.target.value)||1);save();setBox()});
 $("pln").addEventListener("change",()=>{$("pln").value=S.pln});
@@ -3863,7 +4248,17 @@ function paperMargin(m){
   // Preserve barcode detail on 300 dpi Snapdeal thermal labels.
   return PLATFORM==="Snapdeal"&&m==="46"?6.6:8;
 }
-function pageSize(m){if(m==="46"||m==="46r")return[288,432];if(m==="44")return[288,288];if(m==="35")return[216,360];if(m==="100150")return[283.46,425.2];const f=S.cu==="in"?72:2.8346;return[Math.max(60,S.cw*f),Math.max(60,S.chh*f)]}
+function pageSize(m){
+  const mm=72/25.4;
+  if(m==="100100")return[100*mm,100*mm];
+  if(m==="12575")return[125*mm,75*mm];
+  if(m==="46"||m==="46r")return[288,432];
+  if(m==="44")return[288,288];
+  if(m==="35")return[216,360];
+  if(m==="100150")return[283.46,425.2];
+  const f=S.cu==="in"?72:2.8346;
+  return[Math.max(60,S.cw*f),Math.max(60,S.chh*f)]
+}
 const HK="mlc_printed";
 const getHist=()=>{try{return JSON.parse(localStorage.getItem(HK)||"{}")}catch(e){return{}}};
 const putHist=h=>{try{const ks=Object.keys(h);if(ks.length>8000)ks.sort((a,b)=>h[a]-h[b]).slice(0,ks.length-8000).forEach(k=>delete h[k]);localStorage.setItem(HK,JSON.stringify(h))}catch(e){}};
@@ -3874,17 +4269,47 @@ const BUILT={"Daily":{sort:true,vm:true,sku:true,sold:false,multi:true,sep:false
  "Thermal 4x6":{inv:false,fit:true,nc:false,skut:true,dt:true,pn:false,a4:false,out:"46",pl:true},
  "A4 print":{a4:true,inv:true,fit:true,nc:false,shrink:true,shr:90,skut:true,dt:true,pn:true,pl:true},
  "Label only":{inv:false,a4:false,out:"x",skut:true,dt:true,pn:false,pl:false,rep:false}};
-const KEYS=["plastic","large","repb","merge","store","sort","vm","sku","sold","multi","sep","inv","nc","fit","shrink","shr","skut","dt","pn","qr","a4","rep","pl","pln","out","cw","chh","cu","cm","crot","dedupe","skipprev"];
+const KEYS=["plastic","large","repb","merge","store","sort","vm","sku","sold","multi","sep","inv","nc","fit","shrink","shr","skut","dt","pn","qr","a4","rep","pl","pln","out","trim","cw","chh","cu","cm","crot","dedupe","skipprev"];
 const getUP=()=>{try{return JSON.parse(localStorage.getItem("mlc_pre")||"{}")}catch(e){return{}}};
 const putUP=u=>{try{localStorage.setItem("mlc_pre",JSON.stringify(u))}catch(e){}};
-function applyP(o){const vm=S.vm;Object.assign(S,o);if(PLATFORM==="Snapdeal"&&Object.values(BUILT).includes(o))S.skut=false;sync();dep();setBox();save();if(files.length&&S.vm!==vm)scan()}
-function renderPre(){
-  const box=$("pre");box.textContent="";
-  Object.entries(BUILT).forEach(([n,o])=>{const c=mk("button",n,"chip");c.addEventListener("click",()=>applyP(o));box.append(c)});
-  const up=getUP();
-  Object.keys(up).forEach(n=>{const c=mk("span",n+" ","chip");const x=mk("button","x");x.style.cssText="all:unset;cursor:pointer;color:var(--mu)";
-    x.addEventListener("click",e=>{e.stopPropagation();const u=getUP();delete u[n];putUP(u);renderPre()});c.append(x);c.addEventListener("click",()=>applyP(up[n]));box.append(c)});
+function applyP(o){
+  const vm=S.vm,previousPaper=S.out;
+  Object.assign(S,o);
+  if(!usesPageCrop(PLATFORM)&&labelStock(S.out))S.out=previousPaper;
+  if(Object.values(BUILT).includes(o)){
+    if(PLATFORM==="Snapdeal")S.skut=false;
+    if(courierFirst(PLATFORM)&&o===BUILT.Daily)S.multi=false;
+    if(usesPageCrop(PLATFORM)&&o.out==="x")S.out=DEFP[PLATFORM].out;
+  }
+  sync();dep();setBox();save();if(files.length&&S.vm!==vm)scan()
 }
+function renderPre(){
+  const box=$("pre");box.replaceChildren();
+  function add(name,description,options,custom=false){
+    const row=mk("div",null,"row"),b=mk("button",name);
+    if(description)b.append(mk("small",description));
+    b.onclick=()=>{
+      applyP(options());
+      $("presetName").textContent=name;
+      $("presets").click();
+      $("presets").focus();
+      toast(name+" preset applied");
+    };
+    row.append(b);
+    if(custom){
+      const x=mk("button","×","dg");
+      x.setAttribute("aria-label","Remove "+name);
+      x.onclick=()=>{const u=getUP();delete u[name];putUP(u);renderPre()};
+      row.append(x);
+    }
+    box.append(row);
+  }
+  add("Standard","Marketplace defaults",()=>({...DEF,...DEFP[PLATFORM],store:S.store}));
+  const notes={"Daily":"Sorted labels, invoices and picklist","Thermal 4x6":"Single labels without invoices","A4 print":"A4 sheet with invoices","Label only":"No invoices or picklist"};
+  for(const [name,options] of Object.entries(BUILT))add(name,notes[name],()=>options);
+  for(const [name,options] of Object.entries(getUP()))add(name,"Saved preset",()=>options,true);
+}
+
 $("psave").addEventListener("click",()=>{const n=$("pname").value.trim();if(!n){toast("Enter a preset name.");return}const u={...getUP(),[n]:Object.fromEntries(KEYS.map(k=>[k,S[k]]))};putUP(u);$("pname").value="";renderPre()});
 renderPre();
 $("store").value=S.store;$("store").addEventListener("input",e=>{S.store=e.target.value.trim();save();qrCheck()});
@@ -3914,6 +4339,7 @@ function readSource(f){
 function addFiles(list){
   const ok=list.filter(f=>/\.pdf$/i.test(f.name)||/pdf$/i.test(f.type));
   if(!ok.length){toast("Choose a PDF file.");return}
+  if(ok.some(f=>!sampleFiles.has(f)))files=files.filter(f=>!sampleFiles.has(f));
   files=files.filter(f=>!unavailableFiles.has(f));
   ok.forEach(f=>{if(!files.some(x=>x.name===f.name&&x.size===f.size))files.push(f)});
   filesChanged();
@@ -3940,7 +4366,7 @@ function renderThumbs(){
     c.addEventListener("click",e=>e.stopPropagation());
     if(PLAT[i]&&PLAT[i].bad)c.classList.add("bad");
     const ov=mk("div",null,"ov"),pc=mk("b","Reading 0%"),pb=mk("div",null,"pb"),pu=mk("u");pb.append(pu);ov.append(mk("span",null,"scan"),pc,pb);ov._pc=pc;ov._pu=pu;ov.hidden=!!RC;OV[i]=ov;c.style.animationDelay=(i*70)+"ms";
-    cap.append(mk("div",f.name,"cn"),mk("div",RC?RC.filter(r=>r.fi===i&&!r.skipPlat).length+" orders":"","cm"));if(NOTE[i])cap.append(mk("div",NOTE[i],"cw"));
+    cap.append(mk("div",f.name,"cn"),mk("div",RC?RC.filter(r=>r.fi===i&&!r.skipPlat).length+" orders · "+fmtSize(f.size):"","cm"));if(NOTE[i])cap.append(mk("div",NOTE[i],"cw"));
     c.append(im,ov,x,cap);if(RC&&!(PLAT[i]&&PLAT[i].bad))c.append(mk("div","\u2713","okb"));box.append(c)});
 }
 function setScanP(f){files.forEach((_,i)=>{const o=OV[i];if(!o)return;const p=Math.round(Math.min(1,Math.max(0,f*files.length-i))*100);o.hidden=p>=100;if(o._pc){o._pc.textContent="Reading "+p+"%";o._pu.style.width=p+"%"}if(p>=100){const t=o.parentNode;if(t&&!t.querySelector(".okb"))t.append(mk("div","\u2713","okb"))}})}
@@ -3955,15 +4381,16 @@ function renderTable(){
     const tr=mk("tr"),t1=mk("td",null,"ord"),t2=mk("td"),t3=mk("td"),t4=mk("td"),t5=mk("td",null,"act");
     t1.append(mk("b",String(r.labels)),mk("span"," Orders"));t2.append(mk("span",r.plat||"Meesho","badge"+({Flipkart:" fk",Amazon:" amz",Myntra:" myn",Snapdeal:" snd"}[r.plat]||"")));
     t3.append(mk("div",r.name,"fn"),mk("div",r.pages+" pages \u00b7 "+fmtSize(r.bytes.length)+" \u00b7 "+r.files+" file(s)","sub1"));
-    if(r.paper){
-      t3.append(mk("div",r.paper+" · "+new Date(r.created).toLocaleTimeString(),"sub1"));
-      if(r.pickCount)t3.append(resultButton(r));
-    }else{
+    if(!r.paper){
       t3.append(mk("div","Earlier version · Upload the source again to use the new paper size.","sub1"));
     }
+    t3.title=[r.name,r.paper,r.pickCount?"Includes picklist":"",new Date(r.created).toLocaleString()].filter(Boolean).join(" · ");
     t4.append(mk("span",r.dl?"Downloaded":"Generated","sp"+(r.dl?" dn":"")),mk("span","Clears in "+Math.max(1,Math.ceil((r.exp-Date.now())/60000))+" min","exp"));
-    const bt=(ic,title,fn,cls)=>{const b=mk("button","","ib"+(cls?" "+cls:""));b.title=title;b.append(icon(ic));b.addEventListener("click",fn);return b};
-    t5.append(bt("eye","Open preview",()=>viewRes(r.id)),bt("dl",r.paper?"Download":"Download original saved PDF",()=>dlRes(r.id)),bt("trash","Delete",()=>delRes(r.id),"dg"));
+    const bt=(ic,title,fn,cls)=>{const b=mk("button","","ib"+(cls?" "+cls:""));b.title=title;b.setAttribute("aria-label",title);b.append(icon(ic));b.addEventListener("click",fn);return b};
+    const download=bt("dl",r.paper?"Download":"Download original saved PDF",()=>dlRes(r.id));
+    if(r.pickCount)download.title="Download labels + picklist";
+    download.append("Download");
+    t5.append(download,bt("eye","Open preview",()=>viewRes(r.id)),bt("trash","Delete",()=>delRes(r.id),"dg"));
     if(FRESH.has(r.id))tr.classList.add("fresh");tr.append(t1,t2,t3,t4,t5);tb.append(tr)});
 }
 const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
@@ -4026,6 +4453,7 @@ function pickStatus(use){
 }
 function paperName(){
   if(S.a4)return "A4";
+  if(trimEnabled())return "Up to "+$("out").selectedOptions[0].textContent;
   if(S.out==="custom")return S.cw+" × "+S.chh+" "+S.cu+(S.crot?" rotated":"");
   return $("out").selectedOptions[0].textContent;
 }
@@ -4034,18 +4462,20 @@ function renderSlipDetails(){
   const paper=$("paperFeed"), market=$("slipMarket").textContent;
   const count=files.length, orders=$("ordersN").textContent;
   $("uploadCount").hidden=!count;
-  $("uploadCount").textContent=$("fileCount").textContent;
+  $("uploadCount").textContent=$("fileCount").textContent+" staged";
   const rules=$("sort").querySelectorAll("label:not([hidden]):not(.dis) input:checked").length;
   $("rules").textContent=rules+(rules===1?" sort rule":" sort rules");
 
   const split=S.a4&&S.inv&&!["Amazon","Snapdeal"].includes(market);
   const rotated=S.out==="46r"||(S.out==="custom"&&S.crot);
   $("layoutName").textContent=S.a4?(split?"A4 · 2-up":"A4 · 4-up"):
-    S.out==="x"?"Original size":S.out==="46"?"4 × 6 Thermal Roll":$("paperN").textContent;
+    S.out==="x"&&market!=="Meesho"?"Original size":S.out==="46"?"4 × 6 Thermal Roll":$("paperN").textContent;
   $("layoutDesc").textContent=S.a4?(split?"Two rows per sheet":"Four cells per sheet"):
-    S.out==="x"?"Sized to the cropped content":rotated?"Rotated to fit the page":"One label per page";
-  $("diagram").className=S.a4?(split?"split":"grid"):S.out==="x"?"original":rotated?"rotated":"";
-  $("generateHint").textContent=!count?"Add a PDF to enable printing":
+    market==="Meesho"&&S.out==="x"&&S.inv?(S.nc?"Full page":"Bottom whitespace trimmed"):
+    trimEnabled()?"White margins trimmed":S.out==="x"?"Sized to the cropped content":rotated?"Rotated to fit the page":"One label per page";
+  $("diagram").className=S.a4?(split?"split":"grid"):S.out==="x"?"original":
+    S.out==="100100"?"square":S.out==="12575"?"landscape":rotated?"rotated":"";
+  $("generateHint").textContent=!count?"Drop a PDF or load sample PDFs to enable":
     orders==="0"?"Check the file and order selection":"Ready to process "+orders+" "+market+" label"+(orders==="1"?"":"s");
 
   if(paper.dataset.market!==market){
@@ -4070,11 +4500,8 @@ function setBox(){
   $("go").disabled=!use.length||$("go").classList.contains("busy");
   $("waiting").hidden=!!files.length;
   renderSlipDetails();
+  syncWorkbench();
 }
-for(const b of document.querySelectorAll("[data-pane]"))b.onclick=()=>{
-  document.querySelectorAll("[data-pane]").forEach(t=>t.classList.toggle("on",t===b));
-  document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.pane)
-};
 $("presets").onclick=()=>{
   $("saved").hidden=!$("saved").hidden;
   $("presets").setAttribute("aria-expanded",String(!$("saved").hidden))
@@ -4092,6 +4519,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").hidden=tr
 async function showPdf(r,page=1){
   const {bytes:buf,name:label}=r;
   if(r.exp<=Date.now()){$("modal").hidden=true;await purge();toast("This file has expired.");return}
+  $("previewDownload").onclick=()=>dlRes(r.id);
   const prev=$("prevPage"),next=$("nextPage"),jump=$("jumpPick");
   prev.disabled=next.disabled=jump.disabled=true;
   jump.hidden=!r.pickCount;
@@ -4146,7 +4574,8 @@ async function getRecs(prog){
       }
     }finally{await pj.destroy()}
     if(id!==scanId)return [];
-    for(const row of pairPages(rows,warnings)){
+    const labels=usesPageCrop(PLATFORM)?rows:pairPages(rows,warnings);
+    for(const row of labels){
       const {a}=row;
       row.bad=!a.ok;
       row.skipPlat=!!row.unknownImage||(!row.bad&&!!a.plat&&a.plat!=="?"&&a.plat!==PLATFORM);
@@ -4163,7 +4592,7 @@ async function getRecs(prog){
 }
 async function scan(){
   const id=++scanId;warnings=[];$("go").disabled=true;$("csvrow").hidden=true;
-  const box=$("sum");$("sumc").hidden=false;box.textContent="Reading all labels...";skip.clear();$("pickCheck").textContent="";
+  const box=$("sum");$("checkOverview").textContent="Reading all labels…";$("removeDup").hidden=true;$("sumc").hidden=false;box.textContent="Reading all labels...";skip.clear();$("pickCheck").textContent="";
   try{
     const all=await getRecs(setScanP);if(id!==scanId)return;box.textContent="";
     const recs=all.filter(r=>!r.skipPlat);
@@ -4185,7 +4614,8 @@ async function scan(){
     if(warnings.length)showAlert("warn",[$("alert").hidden?"":$("alert").textContent,...warnings].filter(Boolean).join(" "));
     if(BETA.has(PLATFORM)&&recs.length){const miss=recs.filter(r=>!r.a.sku).length,nop=recs.filter(r=>!r.a.oid).length;
       $("beta").hidden=false;$("beta").textContent=(PLATFORM==="Myntra"?"Beta · Check the first Myntra label before printing.":PLATFORM==="Snapdeal"?"Beta · Use 300 dpi when available. Test both barcodes and the QR code before printing a batch.":"Beta · Check a printed label with your scanner before printing the batch.")+(miss?" SKU could not be read on "+miss+" of "+recs.length+" labels.":"")+(nop?" Order ID not found on "+nop+".":"")}else $("beta").hidden=true;
-    if(!recs.length){box.textContent="No "+PLATFORM+" labels available. Check the files above.";NOTE=files.map((f,i)=>PLAT[i]&&PLAT[i].bad?"Not a "+PLATFORM+" label ("+PLAT[i].name+"). Ignored.":"");$("sumc").hidden=false;$("csvrow").hidden=true;renderRows();return}
+    if(!recs.length){$("checkOverview").textContent="No matching labels found.";
+      box.textContent="No "+PLATFORM+" labels available. Check the files above.";NOTE=files.map((f,i)=>PLAT[i]&&PLAT[i].bad?"Not a "+PLATFORM+" label ("+PLAT[i].name+"). Ignored.":"");$("sumc").hidden=false;$("csvrow").hidden=true;renderRows();return}
     const cu={};recs.forEach(r=>{if(r.a.cust&&!r.dup){const k=r.a.cust+"|"+r.a.pin;cu[k]=(cu[k]||0)+1}});
     const st=mk("div",null,"stats");
     [[recs.length,"Labels"],[new Set(recs.map(r=>r.a.courier)).size,"Couriers"],[pickGroups(recs).length,"Variants"],[recs.filter(r=>r.multi).length+"/"+Object.values(cu).filter(v=>v>1).length,"Multi/Repeat"]]
@@ -4200,12 +4630,18 @@ async function scan(){
     if(dupN)box.append(mk("div",dupN+" duplicate label(s) found"+".","msg"));
     if(prevN)box.append(mk("div",prevN+" label(s) were printed earlier"+".","msg"));
     $("csvrow").hidden=false;updateChk();
-    box.append(mk("h4","Couriers (untick to leave out)"));
+    const overview=$("checkOverview"),counts=mk("div",null,"stats");
+    for(const [value,name] of [[recs.length,"Total orders"],[new Set(recs.map(r=>r.a.courier)).size,"Couriers"],[dupN,"Duplicates"]]){
+      const cell=mk("div",null,"st");
+      cell.append(mk("b",String(value)),mk("span",name));counts.append(cell);
+    }
+    counts.lastChild.classList.toggle("warn",dupN>0);
+    overview.replaceChildren(counts);
     const ch=mk("div",null,"chips");
     tally(recs,r=>r.a.courier).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k,v])=>{
       const l=mk("label",null,"chip");const c=mk("input");c.type="checkbox";c.checked=true;
-      c.addEventListener("change",()=>{c.checked?skip.delete(k):skip.add(k);setBox()});l.append(c,document.createTextNode(k+" "+v));ch.append(l)});
-    box.append(ch);
+      c.addEventListener("change",()=>{c.checked?skip.delete(k):skip.add(k);setBox()});l.append(c,document.createTextNode(k),mk("b",String(v)));ch.append(l)});
+    overview.append(ch);
     mapping(recs,box);
     const top=pickGroups(recs).filter(g=>g.sku!=="(SKU not read)").sort((a,b)=>b.qty-a.qty).slice(0,10).map(g=>[g.sku+" ("+g.size+")",g.qty]);
     if(top.length){box.append(mk("h4","Top SKU and size"));const tb=mk("table",null,"skus");top.forEach(([k,v])=>{const tr=mk("tr");tr.append(mk("td",k),mk("td","x "+v));tb.append(tr)});box.append(tb)}
@@ -4216,6 +4652,7 @@ async function scan(){
     showAlert("err",e?.sourceFile?
       "Select Browse files and choose the PDF again from its current folder. If it was moved, select the new copy.":
       "Check that you selected a valid, unlocked PDF.");
+    $("checkOverview").textContent="Could not read this batch.";
     OV.forEach(o=>o.hidden=true);$("csvrow").hidden=true;
   }finally{if(id===scanId)setBox()}
 }
@@ -4267,6 +4704,26 @@ async function parcelUnits(out,units,r,bold,stamp,index,count,qm){
     units.push({L:{w:e.width,h:e.height,texts:[],rects:[],items:[{e,x:0,y:0,w:e.width,h:e.height}]}});
   }
 }
+// Measure the finished page so the crop includes added SKU lines, timestamps and QR codes.
+// Only the bounds come from the raster preview. The original PDF artwork stays intact.
+async function trimLabelMargins(out,indices){
+  const preview=await openPDF(await out.save());
+  try{
+    for(const i of indices){
+      const page=out.getPage(i),{width,height}=page.getSize();
+      const pg=await preview.getPage(i+1);
+      const img=await renderGray(pg);
+      pg.cleanup();
+      // inkBox reads the first channel. Include coloured marks, even pure red.
+      const d=img.d;
+      for(let j=0;j<d.length;j+=4)d[j]=Math.min(d[j],d[j+1],d[j+2]);
+      const box=inkBox(img,width,height,0,img.w,2);
+      if(!box)continue;
+      page.translateContent(-box.left,-box.bottom);
+      page.setSize(box.right-box.left,box.top-box.bottom);
+    }
+  }finally{await preview.destroy()}
+}
 async function buildPdf(recs,stamp){
   if(!S.a4&&S.out==="custom"&&(S.cw<=0||S.chh<=0||pageSize(S.out).some(v=>v<=2*paperMargin(S.out))))throw Error("Check the paper dimensions and margins.");
   const out=await PDFDocument.create();
@@ -4278,7 +4735,11 @@ async function buildPdf(recs,stamp){
   const L=recs.slice().sort(cmp),units=[];
   let divDone=false;
   for(let i=0;i<L.length;i++){
-    const r=L[i],{a,pg,w,h}=r,gl=a.gl,gi=a.gi,lw=gl.right-gl.left;
+    const r=L[i],{a,pg,w,h}=r;
+    const originalWidth=PLATFORM==="Meesho"&&!S.a4&&S.out==="x";
+    const gl=originalWidth?{...a.gl,right:w}:a.gl;
+    const gi=originalWidth?{...a.gi,right:w,bottom:a.printBottom??a.gi.bottom}:a.gi;
+    const lw=gl.right-gl.left;
     if(S.sep&&bot(r)>0&&!divDone){divDone=true;const nm=L.filter(x=>bot(x)>0).length;
       units.push({L:{w:lw,h:130,items:[],rects:[],qr:null,texts:[{t:"SEPARATE ORDERS",x:30,y:70,size:30,bold:true},{t:nm+" label(s) below are multi, repeat-customer or large-parcel orders. Check before packing.",x:30,y:40,size:11}]}})}
     if(a.plat==="Amazon"||a.plat==="Snapdeal"){
@@ -4289,7 +4750,8 @@ async function buildPdf(recs,stamp){
     let bx=null;
     if(!shrinkMode){
       if(!S.inv)bx={left:gl.left,right:gl.right,bottom:gl.bottom,top:gl.top};
-      else if(S.nc)bx={left:0,right:w-(a.plat==="Flipkart"?0:3),bottom:0,top:h};
+      else if(S.nc)bx={left:0,right:w-(originalWidth||a.plat==="Flipkart"?0:3),bottom:0,top:h};
+      else if(originalWidth)bx={left:0,right:w,bottom:gi.bottom,top:h};
       else bx={left:Math.min(gl.left,gi.left),right:Math.max(gl.right,gi.right),bottom:Math.min(gl.bottom,gi.bottom),top:gl.top};
     }
     const UWe=shrinkMode?Math.max(gl.right-gl.left,(gi.right-gi.left)*k):bx.right-bx.left;
@@ -4354,6 +4816,10 @@ async function buildPdf(recs,stamp){
   const pickStart=out.getPageCount();
   if(eligible(L.length))addSummary(out,font,bold,L,stamp,true,sheet);
   const pickCount=out.getPageCount()-pickStart;
+  if(trimEnabled()){
+    const indices=units.flatMap((u,i)=>u.L.items.length?[i]:[]);
+    await trimLabelMargins(out,indices);
+  }
   const by=await out.save();by.pg=out.getPageCount();by.pickStart=pickStart;by.pickCount=pickCount;return by;
 }
 
@@ -4505,7 +4971,16 @@ function addSummary(out,font,bold,L,stamp,main,sheet){
   }
 }
 const tally=(arr,f)=>{const c={};arr.forEach(r=>{const k=f(r);c[k]=(c[k]||0)+1});return Object.entries(c)};
-function setP(f,txt){$("prog").style.width=Math.round(f*100)+"%";if(txt!=null)$("msg").textContent=txt}
+function setP(f,txt){
+  const percent=Math.round(f*100)+"%";
+  $("jobProgress").value=f;
+  $("percent").textContent=percent;
+  if(txt!=null){
+    $("stage").textContent=txt||"Preparing PDF…";
+    $("msg").textContent=txt;
+  }
+  $("prog").style.width=percent;
+}
 const base=n=>n.replace(/\.pdf$/i,"");
 const TTL=30*60*1000;let RES=[];
 function idb(){return new Promise((res,rej)=>{try{const q=indexedDB.open("labelcrop",2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("results"))d.createObjectStore("results",{keyPath:"id"});if(!d.objectStoreNames.contains("orders"))d.createObjectStore("orders",{keyPath:"k"})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
@@ -4530,8 +5005,10 @@ async function generate(use,name,nfiles){
   const data=await buildPdf(use,stampText()),now=Date.now();
   if(!S.a4&&S.out==="46")name=base(name)+"-4x6.pdf";
   const result={plat:PLATFORM,paper:paperName(),id:now+"-"+Math.random().toString(36).slice(2,7),name:uniq(name),bytes:data,pages:data.pg||0,pickStart:data.pickStart,pickCount:data.pickCount,labels:use.length,files:nfiles,oids:use.map(r=>r.a.oid).filter(Boolean),created:now,exp:now+TTL,dl:false};
+  const sample=use.every(r=>sampleFiles.has(files[r.fi]));
+  if(sample){result.sample=true;result.oids=[];result.name="Sample - "+result.name}
   await addResult(result);
-  await logOrders(use);
+  if(!sample){await logOrders(use);updateOrderBadge()}
   return result;
 }
 async function runFor(fi){
@@ -4539,7 +5016,9 @@ async function runFor(fi){
   if(b0.classList.contains("busy"))return;
   const lock=on=>{
     b0.classList.toggle("busy",on);
+    $("printing").hidden=!on;
     document.querySelector(".steps").inert=on;
+    $("setup").inert=on;
     $("markets").inert=on;
     document.querySelector("header nav").inert=on;
   };
@@ -4569,6 +5048,7 @@ async function runFor0(fi){
     setP(1,"");const sp=mk("span","Ready. ","ok");
     $("msg").append(sp,use.length+" labels from "+nf+" file(s) in "+(made>1?made+" separate PDFs.":"one PDF · "+result.paper+".")+(dupN?" "+dupN+" duplicate(s) removed.":"")+(ignN?" "+ignN+" non-"+PLATFORM+" file(s) ignored.":"")+(made>1?" Download each PDF from the print queue within 30 minutes.":""));
     if(made===1)$("msg").append(document.createElement("br"),resultButton(result));
+    celebrateBatch();
     setTimeout(()=>{$("prog").style.width="0%"},1500);toast("Ready: "+use.length+" labels in "+(made>1?made+" PDFs":"1 PDF"));
   }catch(e){setP(0);$("msg").textContent="Something went wrong: "+((e&&e.message)||e)}
   btn.disabled=!files.length;
@@ -4628,6 +5108,7 @@ $("csv1").addEventListener("click",csvPick);$("csv2").addEventListener("click",c
 $("go").addEventListener("click",run);
 $("mx").addEventListener("click",()=>{$("modal").hidden=true});$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").hidden=true});
 function setPlat(p,keep){
+  if(p!==PLATFORM)$("presetName").textContent="Standard";
   applyPlat();
   if(!keep&&p!==PLATFORM){save();PLATFORM=p;loadS(p);sync();dep();setBox();$("saved").hidden=true;$("presets").setAttribute("aria-expanded","false")}
   PLATFORM=p;try{localStorage.setItem("mlc_plat",p)}catch(e){}
@@ -4648,8 +5129,9 @@ function setView(v) {
   else setPlat(PLATFORM,true);
   syncNav();window.scrollTo({top:0,behavior:"instant"});
 }
-const PCOL={Meesho:"#ec4899",Flipkart:"#eab308",Amazon:"#f97316",Myntra:"#a855f7",Snapdeal:"#dc2626"},PL5=["Meesho","Flipkart","Amazon","Myntra","Snapdeal"];
+const PCOL={Meesho:"#D62872",Flipkart:"#2874F0",Amazon:"#E47D0F",Myntra:"#EB417C",Snapdeal:"#E40046"};
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let historyData=[],historyPage=0;
 const MEMO=new Map();let RNG="7",TABLEV=false;
 async function odb(mode,fn){const d=await idb();return await new Promise((res,rej)=>{const tx=d.transaction("orders",mode),r=fn(tx.objectStore("orders"));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
 async function loadOrders(){try{return (await odb("readonly",s=>s.getAll()))||[]}catch(e){return [...MEMO.values()]}}
@@ -4670,44 +5152,167 @@ async function logOrders(use){
     tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
   catch(e){use.forEach((r,i)=>{const k=key(r,i),o=MEMO.get(k);if(o){o.n++;o.last=now}else MEMO.set(k,rec(r,k))})}
 }
-function setRange(r){RNG=r;document.querySelectorAll("#rng button").forEach(b=>b.classList.toggle("on",b.dataset.r===r));renderOrders()}
+// Search and marketplace apply throughout Orders. The period controls the charts and breakdowns.
+let splitBy="plat",chartOrders=[];
+async function updateOrderBadge(){
+  // Order history outlives the 30-minute download queue.
+  try{countUp($("navCount"),await odb("readonly",store=>store.count()))}
+  catch{countUp($("navCount"),MEMO.size)}
+}
+function setRange(r){
+  RNG=r;
+  for(const b of $("rng").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.r===r));
+  drawAnalytics(filteredOrders());
+}
 async function renderOrders(){
-  const all=await loadOrders(),now=new Date(),today=dayKey(now),msKey=dayKey(new Date(now.getFullYear(),now.getMonth(),1));
-  let start=today;if(RNG==="m")start=msKey;else if(RNG!=="today"){start=dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(+RNG-1)))}
-  const inR=all.filter(o=>o.day>=start&&o.day<=today),cnt=(a,f)=>{const c={};a.forEach(o=>{const k=f(o);c[k]=(c[k]||0)+1});return c};
-  countUp($("o_today"),all.filter(o=>o.day===today).length);countUp($("o_month"),all.filter(o=>o.day>=msKey).length);countUp($("o_range"),inR.length);
-  $("o_rl").textContent=({today:"TODAY",7:"LAST 7 DAYS",30:"LAST 30 DAYS",m:"THIS MONTH"})[RNG];
+  historyData=await loadOrders();
+  countUp($("navCount"),historyData.length);
+  drawHistory();
+}
+function plotDaily(days,per,plats,fmt){
+  const chart=$("chart"),table=$("dtab");
+  const totals=days.map(k=>Object.values(per[k]).reduce((sum,v)=>sum+v,0));
+  const peak=Math.max(0,...totals),magnitude=10**Math.floor(Math.log10(Math.max(1,peak/5)));
+  const tick=[1,2,2.5,5,10].map(v=>v*magnitude).find(v=>Number.isInteger(v)&&v>=peak/7);
+  const steps=Math.max(4,Math.ceil(peak/tick)),top=tick*steps;
+  const plot=mk("div",null,"plot"),cols=mk("div",null,"cols"),tip=mk("div",null,"tip");
+  tip.hidden=true;
+  const axis=new Intl.NumberFormat("en-IN",{notation:"compact",maximumFractionDigits:1});
+  for(let i=0;i<=steps;i++){
+    const grid=mk("div",null,"gl");
+    grid.style.bottom=i/steps*100+"%";
+    grid.append(mk("span",axis.format(i*tick)));
+    plot.append(grid);
+  }
+  const last=days.length-1,stride=Math.max(1,Math.ceil(last/6));
+  if(last>6)cols.classList.add("longSeries");
+  const tb=mk("table",null,"sm"),header=mk("tr");
+  for(const name of ["Date",...plats,"Total"])header.append(mk("th",name));
+  tb.append(header);
+  days.forEach((day,i)=>{
+    const count=totals[i],col=mk("div",null,"col"+(i===last?" today":""));
+    const row=mk("tr"),bar=mk("div",null,"stk"),names=plats.filter(p=>per[day][p]);
+    bar.style.height=count?"max(3px,"+(100*count/top)+"%)":"0";
+    bar.style.animationDelay=Math.min(i*16,130)+"ms";
+    col.append(bar);
+    if(i===last || ((last-i)%stride===0)){
+      const sparse=Math.round((last-i)/stride)%2 && i!==0;
+      col.append(mk("span",i===last?"Today":fmt(day),"xl"+(sparse?" sparse":"")));
+    }
+    if(count){
+      col.tabIndex=0;
+      col.setAttribute("role","img");
+      col.setAttribute("aria-label",fmt(day)+", "+count+" orders. "+names.map(p=>p+" "+per[day][p]).join(", "));
+      const show=()=>{
+        tip.replaceChildren(mk("b",fmt(day)+" · "+count+(count===1?" order":" orders")));
+        for(const p of names){
+          const item=mk("div"),dot=mk("i");
+          dot.style.background=PCOL[p]||"#84929B";
+          item.append(dot,document.createTextNode(p),mk("strong",String(per[day][p])));
+          tip.append(item);
+        }
+        tip.hidden=false;
+        const center=col.getBoundingClientRect().left-chart.getBoundingClientRect().left+col.offsetWidth/2;
+        tip.style.left=Math.max(0,Math.min(chart.clientWidth-tip.offsetWidth,center-tip.offsetWidth/2))+"px";
+      };
+      col.onpointerenter=col.onfocus=show;
+      col.onpointerleave=col.onblur=()=>tip.hidden=true;
+      col.onkeydown=e=>{if(e.key==="Escape")tip.hidden=true};
+    }
+    cols.append(col);
+    row.append(mk("td",fmt(day)));
+    for(const p of plats)row.append(mk("td",String(per[day][p]||0)));
+    row.append(mk("td",String(count)));tb.append(row);
+  });
+  plot.append(cols);
+  if(!peak)plot.append(mk("div","No orders in this period","chartEmpty"));
+  chart.replaceChildren(plot,tip);
+  table.replaceChildren(tb);
+  chart.hidden=TABLEV;table.hidden=!TABLEV;
+  $("tbtog").textContent=TABLEV?"Show as chart":"Show as table";
+}
+
+function plotSplit(orders){
+  const ring=$("ring"),key=$("splitKey"),total=orders.length;
+  ring.replaceChildren();key.replaceChildren();
+  const counts=new Map(),channel=splitBy==="plat";
+  for(const order of orders){
+    const name=order[splitBy]||"Other";
+    counts.set(name,(counts.get(name)||0)+1);
+  }
+  const groups=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const colors=["#0f8066","#3478d5","#f39b35","#9654c4","#df526e","#269aab","#b47730","#697bb9"];
+  const arcs=[];
+  function arc(color,start,share){
+    const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    const gap=groups.length>1?Math.min(.34,share*.15):0;
+    for(const [k,v] of Object.entries({cx:110,cy:110,r:90,pathLength:100,stroke:color,"stroke-width":34,
+      "stroke-dasharray":(share-gap)+" "+(100-share+gap),"stroke-dashoffset":-start-gap/2})){
+      circle.setAttribute(k,v);
+    }
+    ring.append(circle);arcs.push(circle);
+    return circle;
+  }
+  $("splitCaption").textContent=channel?"By marketplace":"By courier";
+  ring.setAttribute("aria-label",total+" orders. "+groups.map(([name,n])=>name+" "+n).join(", "));
+  function highlight(index){
+    const selected=groups[index];
+    countUp($("ringCount"),selected?selected[1]:total);
+    $("ringLabel").textContent=selected?selected[0]+" · "+(100*selected[1]/total).toLocaleString("en-IN",{maximumFractionDigits:1})+"%":total===1?"Order":"Orders";
+    arcs.forEach((a,i)=>{
+      a.classList.toggle("muted",!!selected&&i!==index);
+      a.classList.toggle("selected",i===index);
+    });
+  }
+  if(!total){arc("var(--bg-subtle)",0,100);key.textContent="No orders in this period"}
+  let start=0;
+  groups.forEach(([name,n],i)=>{
+    const color=channel&&PCOL[name]||colors[i%colors.length],share=n/total*100;
+    const segment=arc(color,start,share),chip=mk("span"),dot=mk("i");
+    start+=share;dot.style.background=color;
+    chip.append(dot,document.createTextNode(name),mk("b",n.toLocaleString("en-IN")));
+    chip.tabIndex=0;
+    chip.setAttribute("aria-label",name+", "+n+" orders, "+(100*n/total).toFixed(1)+" percent");
+    chip.onfocus=chip.onpointerenter=segment.onpointerenter=()=>highlight(i);
+    chip.onblur=chip.onpointerleave=segment.onpointerleave=()=>highlight(-1);
+    key.append(chip);
+  });
+  highlight(-1);
+}
+function drawAnalytics(all){
+  const now=new Date(),today=dayKey(now),msKey=dayKey(new Date(now.getFullYear(),now.getMonth(),1));
+  let start=today;
+  if(RNG==="m")start=msKey;
+  else if(RNG!=="today")start=dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-Number(RNG)+1));
+  const inR=all.filter(o=>o.day>=start&&o.day<=today);
+  const cnt=(a,f)=>{const c=Object.create(null);for(const o of a){const k=f(o);c[k]=(c[k]||0)+1}return c};
+  const rangeName=({today:"Today",7:"Last 7 days",30:"Last 30 days",m:"This month"})[RNG];
+  countUp($("o_today"),all.filter(o=>o.day===today).length);
+  countUp($("o_month"),all.filter(o=>o.day>=msKey).length);
+  countUp($("o_range"),inR.length);
+  countUp($("periodCount"),inR.length);
+  $("periodText").textContent=(inR.length===1?"order":"orders")+" · "+rangeName;
+  $("o_rl").textContent=rangeName;
+  $("breakdownPeriod").textContent=rangeName;
   $("o_cust").textContent=new Set(inR.filter(o=>o.cust).map(o=>o.cust)).size.toLocaleString("en-IN")+" customers";
   countUp($("o_rep"),all.filter(o=>o.n>1&&dayKey(o.last)>=start&&dayKey(o.last)<=today).reduce((a,o)=>a+(o.n-1),0));
   const fmt=k=>new Date(k+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
-  $("rlabel").textContent=fmt(start)+(start===today?"":" \u2013 "+fmt(today))+" "+now.getFullYear();
-  const ch=$("chart"),lg=$("legend"),dt=$("dtab");ch.textContent="";lg.textContent="";dt.textContent="";
-  const empty=t=>mk("div",t,"empty");
-  const plats=PL5.filter(p=>inR.some(o=>o.plat===p));
-  if(!inR.length){ch.hidden=false;dt.hidden=true;$("tbtog").hidden=true;ch.append(empty("No orders in this range yet. Generate a PDF and it will show up here."));["mshare","cour","tsku","payb"].forEach(i=>{$(i).textContent="";$(i).append(empty("Nothing to show yet."))});return}
-  $("tbtog").hidden=false;
-  plats.forEach(p=>{const l=mk("span");const i=mk("i");i.style.background=PCOL[p];l.append(i,document.createTextNode(p));lg.append(l)});
-  const days=[];for(let d=new Date(start+"T00:00:00");dayKey(d)<=today;d.setDate(d.getDate()+1))days.push(dayKey(d));
-  const per={};days.forEach(k=>per[k]={});inR.forEach(o=>{if(per[o.day])per[o.day][o.plat]=(per[o.day][o.plat]||0)+1});
-  const tot=days.map(k=>Object.values(per[k]).reduce((a,b)=>a+b,0)),mx=Math.max(1,...tot);
-  const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p},top=nice(mx);
-  const plot=mk("div",null,"plot"),cols=mk("div",null,"cols"),tip=mk("div",null,"tip");
-  [0,top/2,top].forEach(v=>{const g=mk("div",null,"gl");g.style.bottom=(v/top*100)+"%";g.append(mk("span",String(Math.round(v))));plot.append(g)});
-  const step=Math.ceil(days.length/(innerWidth<660?4:10));
-  days.forEach((k,i)=>{
-    const col=mk("div",null,"col"),stk=mk("div",null,"stk"),val=mk("div",tot[i]?String(tot[i]):"","val"),pct=tot[i]/top*100;
-    plats.forEach(p=>{const v=per[k][p]||0;if(v){const sg=mk("div",null,"seg2");sg.style.background=PCOL[p];sg.style.height=(v/tot[i]*100)+"%";stk.append(sg)}});
-    col.append(stk,val);if(i%step===0)col.append(mk("div",fmt(k),"xl"));
-    col.addEventListener("mouseenter",()=>{tip.textContent="";tip.append(mk("b",fmt(k)+" \u00b7 "+tot[i]+" orders"));plats.forEach(p=>{if(per[k][p]){const l=mk("div"),d=mk("i");d.style.background=PCOL[p];l.append(d,document.createTextNode(p+": "+per[k][p]));tip.append(l)}});
-      const r=col.getBoundingClientRect(),c=ch.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(c.width-150,r.left-c.left+r.width/2-70))+"px";tip.style.opacity=1});
-    col.addEventListener("mouseleave",()=>{tip.style.opacity=0});
-    cols.append(col);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{stk.style.height=pct+"%";val.style.bottom="calc("+pct+"% + 4px)";val.style.opacity=1}));
-  });
-  plot.append(cols);ch.append(plot,tip);
-  const tb=mk("table",null,"sm"),hr=mk("tr");["Date"].concat(plats,["Total"]).forEach(h=>hr.append(mk("td",h)));tb.append(hr);
-  days.forEach((k,i)=>{const r=mk("tr");r.append(mk("td",fmt(k)));plats.forEach(p=>r.append(mk("td",String(per[k][p]||0))));r.append(mk("td",String(tot[i])));tb.append(r)});dt.append(tb);
-  ch.hidden=TABLEV;lg.hidden=TABLEV;dt.hidden=!TABLEV;$("tbtog").textContent=TABLEV?"Show as chart":"Show as table";
+  $("rlabel").textContent=fmt(start)+(start===today?"":" – "+fmt(today))+" "+now.getFullYear();
+  const days=[],per=Object.create(null);
+  for(let d=new Date(start+"T00:00:00");dayKey(d)<=today;d.setDate(d.getDate()+1)){
+    const k=dayKey(d);days.push(k);per[k]=Object.create(null);
+  }
+  for(const o of inR)per[o.day][o.plat]=(per[o.day][o.plat]||0)+1;
+  const plats=[...new Set(inR.map(o=>o.plat))];
+  plotDaily(days,per,plats,fmt);
+  chartOrders=inR;
+  plotSplit(chartOrders);
+  if(!inR.length){
+    for(const id of ["mshare","cour","tsku","payb"])$(id).replaceChildren(mk("div","No orders in this period","empty"));
+    return;
+  }
+
+
   const ms=$("mshare");ms.textContent="";const pc=cnt(inR,o=>o.plat);
   Object.entries(pc).sort((a,b)=>b[1]-a[1]).forEach(([p,v])=>{const r=mk("div",null,"mrow"),n=mk("div",null,"nm"),d=mk("i"),tr=mk("div",null,"tr"),u=mk("u"),c=mk("div",null,"ct");
     d.style.background=PCOL[p];n.append(d,document.createTextNode(p));u.style.background=PCOL[p];tr.append(u);c.append(document.createTextNode(v.toLocaleString("en-IN")+" "),mk("small","\u00b7 "+Math.round(v/inR.length*100)+"%"));r.append(n,tr,c);ms.append(r);
@@ -4720,10 +5325,180 @@ async function renderOrders(){
   const lg2=mk("div",null,"legend");Object.entries(pm).forEach(([k,v])=>{const l=mk("span"),i=mk("i");i.style.background=PC[k]||"#94a3b8";l.append(i,document.createTextNode(k+": "+v.toLocaleString("en-IN")+" ("+Math.round(v/inR.length*100)+"%)"));lg2.append(l)});pb.append(lg2);
 }
 document.querySelectorAll("#rng button").forEach(b=>b.addEventListener("click",()=>setRange(b.dataset.r)));
-$("tbtog").addEventListener("click",()=>{TABLEV=!TABLEV;renderOrders()});
+$("tbtog").onclick=()=>{
+  TABLEV=!TABLEV;
+  $("chart").hidden=TABLEV;$("dtab").hidden=!TABLEV;
+  $("tbtog").textContent=TABLEV?"Show as chart":"Show as table";
+};
+for(const button of $("splitSwitch").querySelectorAll("button"))button.onclick=()=>{
+  splitBy=button.dataset.split;
+  for(const b of $("splitSwitch").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===button));
+  plotSplit(chartOrders);
+};
 $("oclr").addEventListener("click",async e=>{const b=e.currentTarget;
   if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Click again to confirm";setTimeout(()=>{delete b.dataset.arm;b.textContent="Clear stats"},3000);return}
   delete b.dataset.arm;b.textContent="Clear stats";try{await odb("readwrite",s=>s.clear())}catch(er){}MEMO.clear();renderOrders();toast("Stats cleared")});
+// The sidebar shortcuts drive the same controls as manual changes.
+function syncWorkbench(){
+  $("invoiceLayout").textContent=["Amazon","Snapdeal"].includes(PLATFORM)?"A4 (4 cells)":"A4 (2-up)";
+  const stock=S.a4?(S.inv?"pairs":"a4"):S.out;
+  for(const b of document.querySelectorAll("[data-stock]"))b.setAttribute("aria-pressed",String(b.dataset.stock===stock));
+  const pick=S.pl?(S.pln===1?"all":"min"):"off";
+  for(const b of document.querySelectorAll("[data-pick]"))b.setAttribute("aria-pressed",String(b.dataset.pick===pick));
+  $("paperMore").querySelector("summary").textContent=["x","46","pairs","a4"].includes(stock)?"More sizes":paperName();
+  $("removeDup").hidden=S.dedupe||!RC?.some(r=>!r.skipPlat&&r.dup);
+  $("loadSample").hidden=files.length>0;
+  const step=document.querySelector(".upload .step-badge");
+  step.textContent=files.length?"✓":"1";
+}
+function toggleSetting(key,value){
+  const input=document.querySelector('[data-o="'+key+'"]');
+  if(input.checked!==value)input.click();
+}
+for(const b of document.querySelectorAll("[data-stock]"))b.onclick=()=>{
+  const stock=b.dataset.stock,a4=stock==="a4"||stock==="pairs";
+  toggleSetting("a4",a4);
+  if(a4)toggleSetting("inv",stock==="pairs");
+  else{
+    $("out").value=stock;
+    $("out").dispatchEvent(new Event("change",{bubbles:true}));
+  }
+};
+for(const b of document.querySelectorAll("[data-pick]"))b.onclick=()=>{
+  const mode=b.dataset.pick;
+  toggleSetting("pl",mode!=="off");
+  if(mode!=="off"){
+    $("pln").value=mode==="all"?1:Math.max(S.pln,2);
+    $("pln").dispatchEvent(new Event("input",{bubbles:true}));
+    if(mode==="min")$("pln").select();
+  }
+};
+$("removeDup").onclick=()=>toggleSetting("dedupe",true);
+$("settingsScroll").addEventListener("input",()=>$("presetName").textContent="Custom");
+$("settingsScroll").addEventListener("change",()=>$("presetName").textContent="Custom");
+$("home").onclick=()=>setView("tool");
+document.addEventListener("click",e=>{
+  if(!$("saved").hidden&&!e.target.closest("#saved,#presets"))$("presets").click();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("saved").hidden){$("presets").click();$("presets").focus()}
+});
+
+// Keep feedback lightweight and local, without an external animation library.
+function celebrateBatch(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!Element.prototype.animate)return;
+  const colors=["var(--mkt-accent)","var(--accent)","#E07A12","#F59E0B","#FFF"];
+  const area=$("msg").getBoundingClientRect();
+  const x=area.left+area.width/2,y=Math.min(innerHeight*.8,area.top);
+  for(let i=0;i<32;i++){
+    const piece=mk("i"),dx=(Math.random()-.5)*340,dy=60+Math.random()*110;
+    piece.setAttribute("aria-hidden","true");
+    Object.assign(piece.style,{position:"fixed",pointerEvents:"none",zIndex:54,left:x+"px",top:y+"px",width:"5px",height:"8px",background:colors[i%colors.length]});
+    document.body.append(piece);
+    const motion=piece.animate([
+      {transform:"translate(0,0)",opacity:1},
+      {transform:"translate("+dx*.55+"px,-"+dy+"px) rotate(260deg)",opacity:1,offset:.4},
+      {transform:"translate("+dx+"px,90px) rotate(610deg)",opacity:0}
+    ],{duration:660+Math.random()*330,easing:"ease-out"});
+    motion.onfinish=motion.oncancel=()=>piece.remove();
+  }
+}
+
+// Only locally recorded orders appear in this view. Preserve the analytics below.
+for(const market of PLATS)$("orderMarket").add(new Option(market,market));
+function filteredOrders(){
+  const market=$("orderMarket").value,query=$("orderSearch").value.trim().toLowerCase();
+  return historyData.filter(o=>(!market||o.plat===market)&&(!query||
+    [o.k,o.courier,...itemsOf(o).flatMap(i=>[i.sku,i.size])].join(" ").toLowerCase().includes(query)));
+}
+function drawHistory(){
+  const rows=filteredOrders().sort((a,b)=>b.last-a.last);
+  drawAnalytics(rows);
+  const pageSize=25;
+  historyPage=Math.min(historyPage,Math.max(0,Math.ceil(rows.length/pageSize)-1));
+  const first=historyPage*pageSize,body=$("historyRows");
+  body.replaceChildren();
+  countUp($("recorded"),rows.length);
+  countUp($("marketCount"),new Set(rows.map(o=>o.plat)).size);
+  countUp($("reprints"),rows.reduce((sum,o)=>sum+o.n-1,0));
+  const couriers=new Map();
+  for(const o of rows)couriers.set(o.courier,(couriers.get(o.courier)||0)+1);
+  $("topCourier").textContent=[...couriers].sort((a,b)=>b[1]-a[1])[0]?.[0]||"—";
+  for(const o of rows.slice(first,first+pageSize)){
+    const row=mk("tr"),items=itemsOf(o);
+    const id=o.k.slice(o.k.indexOf("|")+1);
+    row.append(mk("td",/^x\d{13}-\d+$/.test(id)?"—":id),mk("td",o.plat),
+      mk("td",items.map(i=>[i.sku,i.size].filter(Boolean).join(" · ")||"—").join(", ")),
+      mk("td",o.courier),mk("td",String(items.reduce((sum,i)=>sum+(Number(i.qty)||1),0))));
+    const dot=mk("i");dot.style.background=PCOL[o.plat]||"var(--text-muted)";row.children[1].prepend(dot);
+    const status=mk("td");
+    status.append(mk("span",o.n>1?"Generated × "+o.n:"Generated"));
+    row.append(status);body.append(row);
+  }
+  if(!rows.length){
+    const tr=mk("tr"),td=mk("td",historyData.length?"No orders match your search.":"Generated orders will appear here.","empty");
+    td.colSpan=6;tr.append(td);body.append(tr);
+  }
+  $("historyPager").hidden=rows.length<=pageSize;
+  $("backOrders").disabled=!first;
+  $("moreOrders").disabled=first+pageSize>=rows.length;
+  $("pageLabel").textContent=(first+1)+"–"+Math.min(first+pageSize,rows.length)+" of "+rows.length;
+}
+$("backOrders").onclick=()=>{historyPage--;drawHistory()};
+$("moreOrders").onclick=()=>{historyPage++;drawHistory()};
+$("orderSearch").oninput=$("orderMarket").onchange=()=>{historyPage=0;drawHistory()};
+
+// Clearly marked examples exercise the normal PDF reader without adding real orders.
+async function examplePDF(market,batch){
+  const pdf=await PDFDocument.create(),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  for(let i=0;i<3;i++){
+    const n=batch*3+i,sku=["TEE_BLUE","CAP_RED","BAG_GREEN"][i],size=["M","S","L"][i];
+    const courier=["Delhivery","Shadowfax","Delhivery"][i],id="9000000000"+n;
+    const p=pdf.addPage([400,570]);
+    const line=(text,y,pt=12)=>p.drawText(text,{x:28,y,size:pt,font:bold});
+    p.drawRectangle({x:15,y:255,width:370,height:292,borderWidth:1,borderColor:rgb(0,0,0)});
+    if(market==="Amazon")line("SKU: "+sku+" | Size: "+size+" × 1",518);
+    else line(market+"   /   "+courier,518);
+    line("SAMPLE   /   DO NOT SHIP",468,20);
+    line("Example parcel "+(n+1),437);
+    line("Parcel Desk  -  "+market,408);
+    if(market==="Snapdeal"){
+      line("manage this order "+courier+" PKD: Sample",376);
+      line("SUBORDER CODE | SKU CODE QUANTITY",341);
+      line(id+" "+sku+"_"+size+" 1",306);
+    }else if(market==="Meesho"){
+      line("Product Details",356);
+      line("SKU    Size    Qty    Color    Order No.",322);
+      line(sku+"  "+size+"  1  "+sku.split("_")[1]+"  "+id+"_1",290);
+    }else if(market==="Flipkart"){
+      line("OD"+id,365);line("SKU ID | Description",325);
+      line(sku+" | Example "+size+" 1 Printed at Parcel Desk",290);
+    }else if(market==="Myntra"){
+      line("Order ID: DEMO"+id,355);
+      line("SKU: "+sku+"   Size: "+size+"   Qty: 1",305);
+    }
+    if(!["Amazon","Snapdeal"].includes(market)){
+      line("TAX INVOICE",225);
+      line("Demonstration only",188);
+    }
+  }
+  const file=new File([await pdf.save()],market+"-example-"+(batch+1)+".pdf",{type:"application/pdf"});
+  sampleFiles.add(file);
+  return file;
+}
+$("loadSample").onclick=async()=>{
+  const market=PLATFORM,version=scanId;
+  $("loadSample").disabled=true;
+  try{
+    const examples=await Promise.all([examplePDF(market,0),examplePDF(market,1)]);
+    if(version!==scanId||market!==PLATFORM||files.length)return;
+    addFiles(examples);
+    toast("Sample PDFs loaded. Adding your own files replaces them.");
+  }catch{toast("Could not load sample PDFs.")}
+  finally{$("loadSample").disabled=false}
+};
+
+updateOrderBadge();
 loadRes();setInterval(purge,15000);
 </script>
 <script>
@@ -4751,7 +5526,7 @@ loadRes();setInterval(purge,15000);
   document.addEventListener("keydown",()=>intro.hidden=true);
   document.addEventListener("dragenter",()=>intro.hidden=true);
 
-  for(const track of document.querySelectorAll(".pill-track, #markets, #tabs")){
+  for(const track of document.querySelectorAll(".pill-track, #markets")){
     const indicator=track.firstElementChild;
     function position(){
       const active=track.querySelector("button.on");
